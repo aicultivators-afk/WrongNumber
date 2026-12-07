@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "queue": {
+      ".read": "auth != null",
+      "$entryId": {
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid || !newData.exists())",
+        ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'name', 'ts']) && newData.child('uid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('ts').isNumber())"
+      }
+    },
+    "matches": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        "closed": {
+          ".write": "auth != null",
+          ".validate": "newData.isBoolean()"
+        },
+        "game": {
+          ".write": "auth != null"
+        },
+        "messages": {
+          "$msgId": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.hasChildren(['from', 'text', 'ts']) && newData.child('from').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('ts').isNumber()"
+          }
+        }
+      }
+    }
+  }
+}
