@@ -158,16 +158,16 @@
     }
 
     .hig-composer-pill {
-      background: rgba(255, 255, 255, 0.92) !important;
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255, 255, 255, 0.95) !important;
+      backdrop-filter: saturate(150%) blur(8px);
+      -webkit-backdrop-filter: saturate(150%) blur(8px);
       border: 1px solid rgba(0, 0, 0, 0.08) !important;
       border-radius: 9999px !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
       min-height: 46px;
     }
     html.dark .hig-composer-pill {
-      background: rgba(28, 28, 30, 0.9) !important;
+      background: rgba(28, 28, 30, 0.94) !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
@@ -817,7 +817,7 @@
       <!-- VIEW 1B: BEFORE YOU START (Clean Revolut/Apple-style 2-Column Setup) -->
       <section id="rulesView" class="hidden mc-body bg-white dark:bg-[#0c0c0e] flex-1 flex-col min-h-0 overflow-hidden">
         <!-- Minimal Top Bar (exact same wrongnumber. position as home page) -->
-        <div class="shrink-0 border-b border-black/[0.06] dark:border-white/[0.08] bg-white/90 dark:bg-[#0c0c0e]/90 backdrop-blur-xl">
+        <div class="shrink-0 border-b border-black/[0.06] dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c0e]/95 backdrop-blur-sm">
           <div class="w-full max-w-[1440px] mx-auto px-6 sm:px-10 pt-5 sm:pt-7 pb-4 flex items-center justify-between gap-4">
             <button type="button" onclick="document.getElementById('rulesBackBtn').click()" class="mc-display text-xl sm:text-[22px] tracking-[-0.03em] text-[#111111] dark:text-white select-none hover:opacity-70 transition-opacity" aria-label="Back to home">
               wrongnumber.
@@ -955,7 +955,7 @@
         </div>
 
         <!-- Clean Sticky Bottom Action Bar (centered to match form width) -->
-        <div class="shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c0e]/95 backdrop-blur-xl px-5 sm:px-10 py-3.5" style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom));">
+        <div class="shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c0e]/95 backdrop-blur-sm px-5 sm:px-10 py-3.5" style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom));">
           <div class="w-full max-w-[540px] mx-auto space-y-2.5">
             <label class="flex items-center gap-3 cursor-pointer select-none px-1">
               <input id="rulesAgreeCheckbox" type="checkbox" class="w-5 h-5 rounded accent-[#e41df2] shrink-0 cursor-pointer" />
@@ -1001,7 +1001,7 @@
       <!-- VIEW 3: ACTIVE CHAT -->
       <section id="chatView" class="hidden relative mc-body wn-dots-bg flex-1 flex-col min-h-0">
         <!-- Collapsible 2-Player Mini-Games Drawer (WrongNumber Branded) -->
-        <div id="gameDrawer" class="hidden border-b border-black/10 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl px-4 sm:px-6 py-4 shrink-0 mc-body">
+        <div id="gameDrawer" class="hidden border-b border-black/10 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar backdrop-blur-sm px-4 sm:px-6 py-4 shrink-0 mc-body">
           <div class="max-w-lg mx-auto space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1 p-1 rounded-full bg-black/[0.05] dark:bg-dc-rail border border-black/5 dark:border-dc-border">
@@ -1081,7 +1081,7 @@
         <!-- Bottom Composer (Mobbin / Messages-inspired Pill Dock) -->
         <div class="hig-composer-shell absolute bottom-0 inset-x-0 px-3 sm:px-5 pt-2 z-20">
           <!-- Emoji Picker Popover -->
-          <div id="emojiPopover" class="hidden absolute bottom-[74px] right-4 sm:right-16 z-30 w-64 p-2.5 rounded-2xl bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl border border-slate-200 dark:border-dc-border shadow-2xl shadow-black/10">
+          <div id="emojiPopover" class="hidden absolute bottom-[74px] right-4 sm:right-16 z-30 w-64 p-2.5 rounded-2xl bg-white/95 dark:bg-dc-sidebar backdrop-blur-sm border border-slate-200 dark:border-dc-border shadow-2xl shadow-black/10">
             <div class="text-[11px] font-semibold text-slate-400 mb-2 px-1">Quick Emojis</div>
             <div id="emojiGrid" class="grid grid-cols-8 gap-1"></div>
           </div>
