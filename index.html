@@ -1647,6 +1647,9 @@
         fbSeenRef: null,
         fbPresenceRef: null,
         fbConnectedRef: null,
+        fbReactionsRef: null,
+        messageReactions: {},
+        reactionSyncWarned: false,
         peerReconnecting: false,
         selfOffline: false,
         lastSentProfileSig: '',
@@ -2531,6 +2534,7 @@
           if (state.fbSeenRef) { state.fbSeenRef.off(); state.fbSeenRef = null; }
           if (state.fbPresenceRef) { state.fbPresenceRef.off(); state.fbPresenceRef = null; }
           if (state.fbConnectedRef) { state.fbConnectedRef.off(); state.fbConnectedRef = null; }
+          if (state.fbReactionsRef) { state.fbReactionsRef.off(); state.fbReactionsRef = null; }
         } catch (_) {}
         clearTimeout(reconnectTimer);
         state.fbRoomId = null;
@@ -2758,6 +2762,33 @@
           state.fbPresenceRef.on('child_added', onPeerPresence, () => {});
           state.fbPresenceRef.on('child_changed', onPeerPresence, () => {});
         } catch (_) {}
+        try {
+          state.fbReactionsRef = state.fbDb.ref('rooms/' + roomId + '/reactions');
+          const onReactionsUpdate = (snap) => {
+            if (!snap || !state.connected || state.fbRoomId !== roomId) return;
+            const msgId = snap.key;
+            const val = snap.val();
+            if (!msgId) return;
+            if (val && typeof val === 'object') {
+              const cleaned = {};
+              Object.entries(val).forEach(([uid, em]) => {
+                if (typeof em === 'string' && em.length > 0 && em.length <= 16) cleaned[uid] = em;
+              });
+              state.messageReactions[msgId] = cleaned;
+            } else {
+              delete state.messageReactions[msgId];
+            }
+            renderMessageReactions(msgId);
+          };
+          const onReactionsRemoved = (snap) => {
+            if (!snap || !snap.key) return;
+            delete state.messageReactions[snap.key];
+            renderMessageReactions(snap.key);
+          };
+          state.fbReactionsRef.on('child_added', onReactionsUpdate, () => {});
+          state.fbReactionsRef.on('child_changed', onReactionsUpdate, () => {});
+          state.fbReactionsRef.on('child_removed', onReactionsRemoved, () => {});
+        } catch (_) {}
         state.fbRoomRef = state.fbDb.ref('rooms/' + roomId + '/closed');
         state.fbRoomRef.on('value', (snap) => {
           if (snap.val() === true && state.connected) {
@@ -2918,6 +2949,8 @@
         state.lastPeerMsgTs = 0;
         state.lastSeenSentTs = 0;
         state.peerLastSeenTs = 0;
+        state.messageReactions = {};
+        state.reactionSyncWarned = false;
         state.peerReconnecting = false;
         updateReconnectingUI();
         clearReplyTarget();
@@ -3116,6 +3149,72 @@
         }
       }
 
+      function renderMessageReactions(msgId) {
+        if (!msgId || !els.messagesList) return;
+        const row = Array.from(els.messagesList.querySelectorAll('[data-msg-id]')).find(el => el.dataset.msgId === msgId);
+        if (!row) return;
+        const reactCountsEl = row.querySelector('.react-counts');
+        if (!reactCountsEl) return;
+        const byUid = state.messageReactions[msgId] || {};
+        const myEmoji = byUid[state.tabId] || '';
+        const counts = {};
+        Object.values(byUid).forEach((em) => {
+          if (typeof em === 'string' && em.length > 0 && em.length <= 16) {
+            counts[em] = (counts[em] || 0) + 1;
+          }
+        });
+        const entries = Object.entries(counts);
+        if (!entries.length) {
+          reactCountsEl.innerHTML = '';
+        } else {
+          reactCountsEl.innerHTML = entries.map(([em, n]) => {
+            const mine = em === myEmoji;
+            return `<button type="button" data-react-pill="${escapeHtml(em)}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full border text-[11px] font-semibold transition-colors ${
+              mine
+                ? 'bg-[#f7f128]/35 border-[#e8e21a] text-[#111111] dark:text-white'
+                : 'bg-white dark:bg-dc-input border-black/10 dark:border-dc-border text-[#111111] dark:text-slate-200'
+            }" title="Toggle reaction">${escapeHtml(em)}${n > 1 ? ` <span>${n}</span>` : ''}</button>`;
+          }).join(' ');
+          reactCountsEl.querySelectorAll('[data-react-pill]').forEach((pill) => {
+            pill.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggleMessageReaction(msgId, pill.dataset.reactPill);
+            });
+          });
+        }
+        row.querySelectorAll('.msg-react-btn').forEach((rb) => {
+          const active = rb.dataset.react === myEmoji;
+          rb.classList.toggle('bg-[#f7f128]/45', active);
+          rb.classList.toggle('ring-1', active);
+          rb.classList.toggle('ring-[#e8e21a]', active);
+        });
+      }
+
+      function toggleMessageReaction(msgId, emoji) {
+        if (!msgId || !emoji || !state.connected) return;
+        if (!state.messageReactions[msgId]) state.messageReactions[msgId] = {};
+        const current = state.messageReactions[msgId][state.tabId] || '';
+        const nextEmoji = current === emoji ? '' : emoji;
+        if (nextEmoji) {
+          state.messageReactions[msgId][state.tabId] = nextEmoji;
+        } else {
+          delete state.messageReactions[msgId][state.tabId];
+        }
+        renderMessageReactions(msgId);
+
+        if (isLiveMode() && state.fbDb && state.fbRoomId) {
+          const safeKey = msgId.replace(/[.$#\[\]\/]/g, '_');
+          const ref = state.fbDb.ref('rooms/' + state.fbRoomId + '/reactions/' + safeKey + '/' + state.tabId);
+          const op = nextEmoji ? ref.set(nextEmoji) : ref.remove();
+          op.catch(() => {
+            if (!state.reactionSyncWarned) {
+              state.reactionSyncWarned = true;
+              showToast('Could not sync reaction. Republish Firebase rules to enable live reactions.');
+            }
+          });
+        }
+      }
+
       function appendMessage(sender, text, media, replyTo, msgId) {
         const now = new Date();
         const isMe = sender === 'me';
@@ -3226,11 +3325,9 @@
         const trBtn = row.querySelector('.msg-translate-btn');
         if (!text) trBtn.classList.add('hidden');
         trBtn.addEventListener('click', () => translateMessageRow(row, text, trBtn));
-        const reactCountsEl = row.querySelector('.react-counts');
         row.querySelectorAll('.msg-react-btn').forEach(rb => {
           rb.addEventListener('click', () => {
-            const em = rb.dataset.react;
-            reactCountsEl.textContent = reactCountsEl.textContent.includes(em) ? '' : em + ' 1';
+            toggleMessageReaction(resolvedId, rb.dataset.react);
             row.classList.remove('msg-actions-open');
           });
         });
@@ -3311,6 +3408,7 @@
         }
 
         els.messagesList.appendChild(row);
+        if (state.messageReactions[resolvedId]) renderMessageReactions(resolvedId);
         els.messagesList.scrollTop = els.messagesList.scrollHeight;
 
         if (state.autoTranslate && !isMe && text) {
