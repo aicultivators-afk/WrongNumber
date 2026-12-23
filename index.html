@@ -48,7 +48,7 @@
   <style>
     /* Apple HIG Semantic Design Tokens — Luminous White (iPhone Duo / Messages inspired) */
     :root {
-      color-scheme: light dark;
+      color-scheme: light;
       --hig-bg-base: #ffffff;
       --hig-bg-elevated: #ffffff;
       --hig-bg-sidebar: rgba(245, 245, 247, 0.94);
@@ -73,6 +73,7 @@
     }
 
     html.dark {
+      color-scheme: dark;
       --hig-bg-base: #000000;
       --hig-bg-elevated: #1c1c1e;
       --hig-bg-sidebar: rgba(28, 28, 30, 0.92);
@@ -94,6 +95,15 @@
       --hig-red-hover: #ff6961;
       --hig-orange: #ff9f0a;
       --hig-indigo: #6d7cff;
+    }
+
+    select option {
+      background-color: #ffffff;
+      color: #111111;
+    }
+    html.dark select option {
+      background-color: #1c1c1e;
+      color: #f5f5f7;
     }
 
     * { box-sizing: border-box; }
@@ -1196,15 +1206,15 @@
         </div>
         <div>
           <label for="nicknameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
-          <input id="nicknameInput" type="text" maxlength="20" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent" />
+          <input id="nicknameInput" type="text" maxlength="20" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent" />
         </div>
         <div>
           <label for="countryInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Location / Region (Optional)</label>
-          <input id="countryInput" type="text" maxlength="28" placeholder="e.g. United States, Japan, Global" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent" />
+          <input id="countryInput" type="text" maxlength="28" placeholder="e.g. United States, Japan, Global" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent" />
         </div>
         <div>
           <label for="genderInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Your Gender</label>
-          <select id="genderInput" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent">
+          <select id="genderInput" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent">
             <option value="Unspecified">Prefer not to say</option>
             <option value="Female">Female</option>
             <option value="Male">Male</option>
@@ -1213,7 +1223,7 @@
         </div>
         <div>
           <label for="bioInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Your Bio</label>
-          <textarea id="bioInput" rows="3" maxlength="180" placeholder="Tell strangers a little about what you're into..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent resize-none"></textarea>
+          <textarea id="bioInput" rows="3" maxlength="180" placeholder="Tell strangers a little about what you're into..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent resize-none"></textarea>
         </div>
         <div>
           <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Avatar Color (Fallback)</div>
@@ -1544,6 +1554,7 @@
         onlineCount: 1428,
         // Chat session
         sessionId: null,
+        sessionSaved: false,
         stranger: null,
         sharedTags: [],
         connected: false,
@@ -1607,29 +1618,35 @@
       }
 
       function savePrefs() {
+        const buildPayload = (history) => ({
+          mode: state.mode,
+          nickname: state.nickname,
+          country: state.country,
+          bio: state.bio,
+          avatarColor: state.avatarColor,
+          avatarUrl: state.avatarUrl,
+          interests: state.interests,
+          matchByInterests: state.matchByInterests,
+          regionFilter: state.regionFilter,
+          gender: state.gender,
+          genderFilter: state.genderFilter,
+          isPro: state.isPro,
+          soundEnabled: state.soundEnabled,
+          blockLinks: state.blockLinks,
+          chatHistory: history.slice(0, 10),
+          translateLang: state.translateLang,
+          autoTranslate: state.autoTranslate,
+          darkMode: state.darkMode,
+          friends: state.friends
+        });
         try {
-          localStorage.setItem('chitchat_prefs_v1', JSON.stringify({
-            mode: state.mode,
-            nickname: state.nickname,
-            country: state.country,
-            bio: state.bio,
-            avatarColor: state.avatarColor,
-            avatarUrl: state.avatarUrl,
-            interests: state.interests,
-            matchByInterests: state.matchByInterests,
-            regionFilter: state.regionFilter,
-            gender: state.gender,
-            genderFilter: state.genderFilter,
-            isPro: state.isPro,
-            soundEnabled: state.soundEnabled,
-            blockLinks: state.blockLinks,
-            chatHistory: state.chatHistory.slice(0, 10),
-            translateLang: state.translateLang,
-            autoTranslate: state.autoTranslate,
-            darkMode: state.darkMode,
-            friends: state.friends
-          }));
-        } catch (_) {}
+          localStorage.setItem('chitchat_prefs_v1', JSON.stringify(buildPayload(state.chatHistory)));
+        } catch (_) {
+          try {
+            const slimHistory = state.chatHistory.map(h => ({ ...h, avatarUrl: '' }));
+            localStorage.setItem('chitchat_prefs_v1', JSON.stringify(buildPayload(slimHistory)));
+          } catch (__) {}
+        }
       }
 
       // ---------- Subtle Synthesized Sound ----------
@@ -2052,13 +2069,9 @@
         const activeNav = (viewName === 'friends' || viewName === 'deploy' || viewName === 'history') ? viewName : 'chat';
         document.querySelectorAll('.nav-tab').forEach(btn => {
           const isAct = btn.dataset.nav === activeNav;
-          btn.classList.toggle('bg-white', isAct);
-          btn.classList.toggle('dark:bg-dc-surface', isAct);
-          btn.classList.toggle('text-slate-900', isAct);
-          btn.classList.toggle('dark:text-white', isAct);
-          btn.classList.toggle('shadow-sm', isAct);
-          btn.classList.toggle('text-slate-500', !isAct);
-          btn.classList.toggle('dark:text-slate-400', !isAct);
+          btn.className = isAct
+            ? 'nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors bg-white dark:bg-dc-surface text-[#111111] dark:text-white shadow-sm'
+            : 'nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white';
         });
 
         renderHeader();
@@ -2479,26 +2492,36 @@
         clearTimeout(rpsBotTimer);
       }
 
+      function saveCurrentChatToHistory() {
+        if (!state.stranger || !state.messages.length || state.sessionSaved) return;
+        const sid = state.sessionId || ('log_' + Date.now());
+        if (state.chatHistory.some(h => h.id === sid)) {
+          state.sessionSaved = true;
+          return;
+        }
+        state.chatHistory.unshift({
+          id: sid,
+          name: state.stranger.name,
+          color: state.stranger.color,
+          avatarUrl: state.stranger.avatarUrl || '',
+          country: state.stranger.country || 'Online',
+          bio: state.stranger.bio || '',
+          tags: state.sharedTags.length ? state.sharedTags : (state.stranger.tags || []),
+          date: new Date().toLocaleString(),
+          messages: state.messages.slice(-40)
+        });
+        state.chatHistory = state.chatHistory.slice(0, 10);
+        state.sessionSaved = true;
+        savePrefs();
+        if (state.view === 'history') renderHistory();
+      }
+
       function startMatching() {
         clearTimers();
+        saveCurrentChatToHistory();
         if (isLiveMode() && state.fbDb && state.fbRoomId) {
           state.fbDb.ref('rooms/' + state.fbRoomId + '/closed').set(true);
           cleanupFirebaseRefs();
-        }
-        if (state.connected && state.stranger && state.messages.length > 0) {
-          state.chatHistory.unshift({
-            id: 'log_' + Date.now(),
-            name: state.stranger.name,
-            color: state.stranger.color,
-            avatarUrl: state.stranger.avatarUrl || '',
-            country: state.stranger.country || 'Online',
-            bio: state.stranger.bio || '',
-            tags: state.sharedTags.length ? state.sharedTags : (state.stranger.tags || []),
-            date: new Date().toLocaleString(),
-            messages: state.messages.slice(-40)
-          });
-          state.chatHistory = state.chatHistory.slice(0, 10);
-          savePrefs();
         }
         state.connected = false;
         state.activeFriendChatId = null;
@@ -2561,6 +2584,9 @@
 
       function connectToStranger(persona, sharedTags) {
         clearTimers();
+        saveCurrentChatToHistory();
+        state.sessionId = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        state.sessionSaved = false;
         state.stranger = persona;
         state.sharedTags = sharedTags || [];
         state.connected = true;
@@ -2606,6 +2632,7 @@
 
       function endSession(reasonText) {
         clearTimers();
+        saveCurrentChatToHistory();
         if (isLiveMode() && state.fbDb && state.fbRoomId) {
           state.fbDb.ref('rooms/' + state.fbRoomId + '/closed').set(true);
           cleanupFirebaseRefs();
@@ -4263,6 +4290,7 @@
         updateFriendsBadge();
         setupFirebase();
         bindEvents();
+        window.addEventListener('beforeunload', saveCurrentChatToHistory);
         setView('lobby');
         lucide.createIcons();
         initHeroGlobe();
