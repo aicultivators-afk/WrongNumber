@@ -1165,7 +1165,7 @@
 
   <!-- Profile Modal -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border p-5 shadow-2xl space-y-4">
+    <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Anonymous Profile</h3>
         <button id="closeProfileModalBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-dc-input">
@@ -1173,6 +1173,24 @@
         </button>
       </div>
       <div class="space-y-3">
+        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200 dark:border-dc-border">
+          <div id="profileAvatarPreview" class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-white text-xl font-extrabold shrink-0 select-none shadow-sm">
+            G
+          </div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">Profile Picture</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="uploadAvatarBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[11px] font-bold transition-colors">
+                Upload Photo
+              </button>
+              <button id="removeAvatarBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-dc-input hover:text-rose-500 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors">
+                Remove
+              </button>
+            </div>
+            <div class="text-[10px] text-slate-400">Square cropped, resized automatically</div>
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
         <div>
           <label for="nicknameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
           <input id="nicknameInput" type="text" maxlength="20" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent" />
@@ -1195,7 +1213,7 @@
           <textarea id="bioInput" rows="3" maxlength="180" placeholder="Tell strangers a little about what you're into..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent resize-none"></textarea>
         </div>
         <div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Avatar Color</div>
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Avatar Color (Fallback)</div>
           <div id="avatarColorSwatches" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
@@ -1505,6 +1523,7 @@
         bioTarget: null,
         previousView: 'lobby',
         avatarColor: '#5865f2',
+        avatarUrl: '',
         interests: ['tech', 'music'],
         matchByInterests: true,
         regionFilter: 'all',
@@ -1567,6 +1586,7 @@
           if (saved.country) state.country = saved.country;
           if (typeof saved.bio === 'string') state.bio = saved.bio;
           if (saved.avatarColor) state.avatarColor = saved.avatarColor;
+          if (isSafeAvatarUrl(saved.avatarUrl)) state.avatarUrl = saved.avatarUrl;
           if (Array.isArray(saved.interests)) state.interests = saved.interests;
           if (typeof saved.matchByInterests === 'boolean') state.matchByInterests = saved.matchByInterests;
           if (saved.regionFilter) state.regionFilter = saved.regionFilter;
@@ -1591,6 +1611,7 @@
             country: state.country,
             bio: state.bio,
             avatarColor: state.avatarColor,
+            avatarUrl: state.avatarUrl,
             interests: state.interests,
             matchByInterests: state.matchByInterests,
             regionFilter: state.regionFilter,
@@ -1745,6 +1766,10 @@
         bioText: $('bioText'),
         bioTags: $('bioTags'),
         avatarColorSwatches: $('avatarColorSwatches'),
+        profileAvatarPreview: $('profileAvatarPreview'),
+        uploadAvatarBtn: $('uploadAvatarBtn'),
+        removeAvatarBtn: $('removeAvatarBtn'),
+        avatarFileInput: $('avatarFileInput'),
         reportModal: $('reportModal'),
         closeReportModalBtn: $('closeReportModalBtn'),
         privacyModal: $('privacyModal'),
@@ -1848,10 +1873,61 @@
         applyToggleUI(els.themeToggle, state.darkMode);
       }
 
+      function isSafeAvatarUrl(url) {
+        return typeof url === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(url) && url.length <= 65000;
+      }
+
+      function getAvatarInnerHtml(name, avatarUrl) {
+        if (isSafeAvatarUrl(avatarUrl)) {
+          return `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name || 'User')}" class="w-full h-full object-cover" />`;
+        }
+        return escapeHtml(((name || 'G')[0] || 'G').toUpperCase());
+      }
+
+      function applyAvatarEl(el, name, color, avatarUrl) {
+        if (!el) return;
+        el.style.backgroundColor = color || '#5865f2';
+        el.classList.add('overflow-hidden');
+        el.innerHTML = getAvatarInnerHtml(name, avatarUrl);
+      }
+
+      function compressAvatarImage(file, callback) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 128;
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - minSide) / 2);
+            const sy = Math.floor((img.height - minSide) / 2);
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            if (dataUrl.length > 60000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+            }
+            if (isSafeAvatarUrl(dataUrl)) {
+              callback(dataUrl);
+            } else {
+              showToast('Image is too large — try a smaller photo');
+            }
+          };
+          img.onerror = () => showToast('Could not read that image');
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => showToast('Could not read that file');
+        reader.readAsDataURL(file);
+      }
+
       function renderProfile() {
         els.userNicknameDisplay.textContent = state.nickname;
-        els.userAvatar.textContent = (state.nickname[0] || 'G').toUpperCase();
-        els.userAvatar.style.backgroundColor = state.avatarColor;
+        applyAvatarEl(els.userAvatar, state.nickname, state.avatarColor, state.avatarUrl);
       }
 
       // ---------- Interests ----------
@@ -2015,8 +2091,10 @@
             : '';
           els.headerTitleArea.innerHTML = `
             <button id="viewStrangerBioHeaderBtn" type="button" class="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white hover:bg-black/[0.04] dark:bg-dc-input dark:hover:bg-dc-border border border-black/10 dark:border-dc-border transition-all min-w-0 text-left shadow-xs" title="View user's bio page">
-              <div class="relative w-7 h-7 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-xs" style="background:${state.stranger.color}">
-                ${escapeHtml(state.stranger.name[0].toUpperCase())}
+              <div class="relative w-7 h-7 shrink-0">
+                <div class="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-white text-[11px] font-bold shadow-xs" style="background:${state.stranger.color}">
+                  ${getAvatarInnerHtml(state.stranger.name, state.stranger.avatarUrl)}
+                </div>
                 <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${state.connected ? 'bg-[#e41df2]' : 'bg-slate-400'} ring-2 ring-white dark:ring-dc-surface"></span>
               </div>
               <div class="min-w-0 flex items-center gap-1.5">
@@ -2048,7 +2126,7 @@
           $('toggleGamesHeaderBtn').addEventListener('click', toggleGameDrawer);
           $('addFriendHeaderBtn').addEventListener('click', toggleFriend);
           const bioBtn = $('viewStrangerBioHeaderBtn');
-          if (bioBtn) bioBtn.addEventListener('click', () => openBioPage({ isSelf: false, name: state.stranger.name, color: state.stranger.color, country: state.stranger.country || 'Online', bio: state.stranger.bio || 'No bio added yet.', tags: state.stranger.tags || state.sharedTags || [], online: state.connected }));
+          if (bioBtn) bioBtn.addEventListener('click', () => openBioPage({ isSelf: false, name: state.stranger.name, color: state.stranger.color, avatarUrl: state.stranger.avatarUrl || '', country: state.stranger.country || 'Online', bio: state.stranger.bio || 'No bio added yet.', tags: state.stranger.tags || state.sharedTags || [], online: state.connected }));
           $('reportHeaderBtn').addEventListener('click', () => openModal(els.reportModal));
         } else {
           const titles = {
@@ -2282,10 +2360,12 @@
             const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
             const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
             state.fbDb.ref('queue/' + peerKey).remove();
+            const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
             state.fbDb.ref('matches/' + peerVal.uid).set({
               roomId,
               peerName: state.nickname,
               peerColor: state.avatarColor,
+              peerAvatar: myAvatar,
               peerCountry: myCountry,
               peerBio: state.bio,
               peerTags: state.interests,
@@ -2299,13 +2379,15 @@
               peerVal.country || 'Global',
               peerVal.bio || '',
               Array.isArray(peerVal.interests) ? peerVal.interests : [],
-              shared
+              shared,
+              peerVal.avatar || ''
             );
           } else {
             state.fbQueueRef = queueListRef.push({
               uid: state.tabId,
               name: state.nickname,
               color: state.avatarColor,
+              avatar: isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '',
               country: myCountry,
               matchMode: myMode,
               targetCountry: myMode === 'local' ? targetCountry : 'all',
@@ -2333,7 +2415,8 @@
                   m.peerCountry || 'Global',
                   m.peerBio || '',
                   Array.isArray(m.peerTags) ? m.peerTags : [],
-                  Array.isArray(m.shared) ? m.shared : []
+                  Array.isArray(m.shared) ? m.shared : [],
+                  m.peerAvatar || ''
                 );
               }
             });
@@ -2344,12 +2427,19 @@
         });
       }
 
-      function joinFirebaseRoom(roomId, peerName, peerColor, isHost, peerCountry, peerBio, peerTags, sharedTags) {
+      function joinFirebaseRoom(roomId, peerName, peerColor, isHost, peerCountry, peerBio, peerTags, sharedTags, peerAvatar) {
         state.fbRoomId = roomId;
         state.ttt = { board: Array(9).fill(''), mySymbol: isHost ? 'X' : 'O', turn: 'X', winner: null };
         state.rps = { myMove: null, theirMove: null, scoreMe: 0, scoreThem: 0 };
         connectToStranger(
-          { name: peerName, color: peerColor, country: peerCountry || 'Global', bio: peerBio || 'No bio added yet.', tags: peerTags || [] },
+          {
+            name: peerName,
+            color: peerColor,
+            avatarUrl: isSafeAvatarUrl(peerAvatar) ? peerAvatar : '',
+            country: peerCountry || 'Global',
+            bio: peerBio || 'No bio added yet.',
+            tags: peerTags || []
+          },
           sharedTags || []
         );
         renderTttBoard();
@@ -2397,6 +2487,7 @@
             id: 'log_' + Date.now(),
             name: state.stranger.name,
             color: state.stranger.color,
+            avatarUrl: state.stranger.avatarUrl || '',
             country: state.stranger.country || 'Online',
             bio: state.stranger.bio || '',
             tags: state.sharedTags.length ? state.sharedTags : (state.stranger.tags || []),
@@ -2625,6 +2716,7 @@
         const isMe = sender === 'me';
         const author = isMe ? state.nickname : (state.stranger ? state.stranger.name : 'Stranger');
         const color = isMe ? state.avatarColor : (state.stranger ? state.stranger.color : '#34c759');
+        const avatarUrl = isMe ? state.avatarUrl : (state.stranger ? (state.stranger.avatarUrl || '') : '');
         const safeText = text ? escapeHtml((!isMe && state.blockLinks) ? text.replace(/https?:\/\/\S+/gi, '[link hidden for safety]') : text) : '';
         const prevMsg = state.messages[state.messages.length - 1];
         const sameSenderAsPrev = prevMsg && prevMsg.sender === sender;
@@ -2648,8 +2740,8 @@
         row.className = `flex items-end gap-2 msg-animate group ${isMe ? 'justify-end' : 'justify-start'} ${sameSenderAsPrev ? '!mt-1' : '!mt-3'}`;
         row.dataset.rawText = text;
         row.innerHTML = `
-          ${!isMe ? `<div class="msg-avatar w-7 h-7 rounded-full flex items-center justify-center text-white font-semibold text-[11px] shrink-0 mb-0.5 select-none shadow-sm" style="background:${color}" title="${escapeHtml(author)}">
-            ${escapeHtml(author[0].toUpperCase())}
+          ${!isMe ? `<div class="msg-avatar w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-white font-semibold text-[11px] shrink-0 mb-0.5 select-none shadow-sm" style="background:${color}" title="${escapeHtml(author)}">
+            ${getAvatarInnerHtml(author, avatarUrl)}
           </div>` : ''}
           <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[78%] sm:max-w-[65%]">
             ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
@@ -2933,6 +3025,7 @@
             id: 'fr_' + Date.now(),
             name: state.stranger.name,
             color: state.stranger.color,
+            avatarUrl: state.stranger.avatarUrl || '',
             country: state.stranger.country || 'Online',
             bio: state.stranger.bio || 'No bio added yet.',
             tags: state.sharedTags.length ? state.sharedTags : (state.stranger.tags || []),
@@ -2968,8 +3061,8 @@
         els.friendsListContainer.innerHTML = state.friends.map(f => `
           <div class="p-3.5 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style="background:${f.color}">
-                ${escapeHtml(f.name[0].toUpperCase())}
+              <div class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shrink-0" style="background:${f.color}">
+                ${getAvatarInnerHtml(f.name, f.avatarUrl)}
               </div>
               <div class="min-w-0">
                 <div class="font-semibold text-sm truncate">${escapeHtml(f.name)}</div>
@@ -3013,7 +3106,7 @@
           <div class="p-4 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background:${item.color}">${escapeHtml(item.name[0].toUpperCase())}</div>
+                <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-white text-xs font-bold shrink-0" style="background:${item.color}">${getAvatarInnerHtml(item.name, item.avatarUrl)}</div>
                 <div class="min-w-0">
                   <div class="text-sm font-semibold truncate">${escapeHtml(item.name)} <span class="text-[11px] font-normal text-slate-400">· ${escapeHtml(item.country)}</span></div>
                   <div class="text-[11px] text-slate-400">${escapeHtml(item.date)} · ${item.messages.length} msgs</div>
@@ -3036,8 +3129,7 @@
         if (state.view !== 'bio') state.previousView = state.view;
         state.bioTarget = profile;
 
-        els.bioAvatar.textContent = (profile.name[0] || 'G').toUpperCase();
-        els.bioAvatar.style.backgroundColor = profile.color || '#5865f2';
+        applyAvatarEl(els.bioAvatar, profile.name, profile.color || '#5865f2', profile.avatarUrl);
         els.bioBanner.style.background = `linear-gradient(135deg, ${profile.color || '#5865f2'}, #8b5cf6, #0ea5e9)`;
         els.bioName.textContent = profile.name;
         els.bioCountry.textContent = profile.country || 'Global';
@@ -3086,6 +3178,7 @@
                 id: 'fr_' + Date.now(),
                 name: profile.name,
                 color: profile.color,
+                avatarUrl: profile.avatarUrl || '',
                 country: profile.country || 'Online',
                 bio: profile.bio || 'No bio added yet.',
                 tags: profile.tags || [],
@@ -3102,12 +3195,22 @@
         setView('bio');
       }
 
+      function renderProfileAvatarPreview() {
+        const previewName = (els.nicknameInput && els.nicknameInput.value.trim()) || state.nickname;
+        applyAvatarEl(els.profileAvatarPreview, previewName, tempAvatarColor, tempAvatarUrl);
+        if (els.removeAvatarBtn) {
+          els.removeAvatarBtn.classList.toggle('hidden', !isSafeAvatarUrl(tempAvatarUrl));
+        }
+      }
+
       function openEditProfileModal() {
         els.nicknameInput.value = state.nickname;
         els.countryInput.value = state.country;
         els.genderInput.value = state.gender || 'Unspecified';
         els.bioInput.value = state.bio;
         tempAvatarColor = state.avatarColor;
+        tempAvatarUrl = state.avatarUrl || '';
+        renderProfileAvatarPreview();
         renderAvatarSwatches();
         openModal(els.profileModal);
       }
@@ -3124,6 +3227,7 @@
       }
 
       let tempAvatarColor = state.avatarColor;
+      let tempAvatarUrl = state.avatarUrl || '';
       function renderAvatarSwatches() {
         els.avatarColorSwatches.innerHTML = AVATAR_COLORS.map(c => `
           <button data-swatch="${c}" type="button" class="w-7 h-7 rounded-full transition-transform ${
@@ -3794,7 +3898,7 @@
           const bioBtn = e.target.closest('[data-bio-friend]');
           if (bioBtn) {
             const friend = state.friends.find(f => f.id === bioBtn.dataset.bioFriend);
-            if (friend) openBioPage({ isSelf: false, name: friend.name, color: friend.color, country: friend.country, bio: friend.bio || 'No bio added yet.', tags: friend.tags || [], online: true });
+            if (friend) openBioPage({ isSelf: false, name: friend.name, color: friend.color, avatarUrl: friend.avatarUrl || '', country: friend.country, bio: friend.bio || 'No bio added yet.', tags: friend.tags || [], online: true });
             return;
           }
           const chatBtn = e.target.closest('[data-chat-friend]');
@@ -3805,6 +3909,7 @@
             const matchPersona = PERSONAS.find(p => p.name === friend.name) || {
               name: friend.name,
               color: friend.color,
+              avatarUrl: friend.avatarUrl || '',
               country: friend.country,
               tags: friend.tags || [],
               openers: [`Hey ${state.nickname}! Good to see you again!`],
@@ -3840,6 +3945,7 @@
             isSelf: true,
             name: state.nickname,
             color: state.avatarColor,
+            avatarUrl: state.avatarUrl,
             country: state.country,
             bio: state.bio,
             tags: state.interests,
@@ -3852,11 +3958,34 @@
         });
         els.closeProfileModalBtn.addEventListener('click', () => closeModal(els.profileModal));
         els.cancelProfileBtn.addEventListener('click', () => closeModal(els.profileModal));
+        if (els.uploadAvatarBtn && els.avatarFileInput) {
+          els.uploadAvatarBtn.addEventListener('click', () => {
+            els.avatarFileInput.value = '';
+            els.avatarFileInput.click();
+          });
+          els.avatarFileInput.addEventListener('change', () => {
+            const file = els.avatarFileInput.files && els.avatarFileInput.files[0];
+            if (!file) return;
+            compressAvatarImage(file, (dataUrl) => {
+              tempAvatarUrl = dataUrl;
+              renderProfileAvatarPreview();
+              showToast('Photo ready — click Save to apply');
+            });
+          });
+        }
+        if (els.removeAvatarBtn) {
+          els.removeAvatarBtn.addEventListener('click', () => {
+            tempAvatarUrl = '';
+            renderProfileAvatarPreview();
+          });
+        }
+        els.nicknameInput.addEventListener('input', renderProfileAvatarPreview);
         els.avatarColorSwatches.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-swatch]');
           if (!btn) return;
           tempAvatarColor = btn.dataset.swatch;
           renderAvatarSwatches();
+          renderProfileAvatarPreview();
         });
         els.saveProfileBtn.addEventListener('click', () => {
           const val = els.nicknameInput.value.trim();
@@ -3865,6 +3994,7 @@
           state.gender = els.genderInput.value || 'Unspecified';
           state.bio = els.bioInput.value.trim().slice(0, 180) || 'Just here for a good conversation!';
           state.avatarColor = tempAvatarColor;
+          state.avatarUrl = isSafeAvatarUrl(tempAvatarUrl) ? tempAvatarUrl : '';
           savePrefs();
           renderProfile();
           syncCountryDropdowns();
@@ -3874,6 +4004,7 @@
               isSelf: true,
               name: state.nickname,
               color: state.avatarColor,
+              avatarUrl: state.avatarUrl,
               country: state.country,
               bio: state.bio,
               tags: state.interests,
