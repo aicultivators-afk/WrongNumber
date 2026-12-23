@@ -2691,7 +2691,9 @@
           return;
         }
         if (state.mode === 'firebase' && state.fbMsgRef) {
-          state.fbMsgRef.push({ from: state.tabId, text: '', media, ts: Date.now() });
+          state.fbMsgRef.push({ from: state.tabId, text: '', media, ts: Date.now() }).catch(() => {
+            showToast(`Could not send ${media.type}. Update Firebase rules to allow media.`);
+          });
           return;
         }
         // Instant Match simulated reply
@@ -2748,7 +2750,8 @@
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
+          const preferredMime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+          mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
           mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
           mediaRecorder.onstop = () => {
             stream.getTracks().forEach(t => t.stop());
