@@ -777,7 +777,18 @@
           <!-- MATCH REGION + MATCH GENDER Card -->
           <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
             <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Who do you want to meet?</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+
+            <!-- I AM selector -->
+            <div class="space-y-1.5">
+              <div class="mc-mono text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55">I am</div>
+              <div id="rulesMyGenderGroup" class="grid grid-cols-3 gap-2">
+                <button type="button" data-my-gender="Male" class="rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all">Male</button>
+                <button type="button" data-my-gender="Female" class="rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all">Female</button>
+                <button type="button" data-my-gender="Non-binary" class="rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all">Other</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end pt-1">
               <div class="space-y-1.5">
                 <label for="rulesRegionSelect" class="mc-mono block text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55 h-5 leading-5">Match Region</label>
                 <select id="rulesRegionSelect" class="w-full h-[44px] px-3.5 py-0 text-[14px] font-medium rounded-2xl bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border text-[#111111] dark:text-white focus:outline-none focus:border-[#111111] dark:focus:border-white">
@@ -3912,6 +3923,28 @@
         if (regionSel) {
           regionSel.value = state.regionFilter || 'all';
           regionSel.addEventListener('change', () => setRegionUI(regionSel.value));
+        }
+
+        // "I am" gender selector sync
+        const myGenderBtns = document.querySelectorAll('.rules-my-gender-btn');
+        const syncMyGenderUI = () => {
+          myGenderBtns.forEach(btn => {
+            const active = btn.dataset.myGender === state.gender;
+            btn.className = active
+              ? 'rules-my-gender-btn h-[44px] rounded-2xl border-2 border-[#111111] dark:border-[#f7f128] bg-[#111111] dark:bg-[#f7f128] text-white dark:text-[#111111] font-bold text-[14px] transition-all shadow-sm'
+              : 'rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all';
+          });
+        };
+        if (myGenderBtns.length) {
+          syncMyGenderUI();
+          myGenderBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.gender = btn.dataset.myGender;
+              if ($('profileGenderInput')) $('profileGenderInput').value = state.gender;
+              savePrefs();
+              syncMyGenderUI();
+            });
+          });
         }
 
         // Gender filter dropdown sync (respects Pro modal if locked)
