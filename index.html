@@ -980,12 +980,12 @@
         <div id="messagesList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-2.5 w-full max-w-4xl mx-auto"></div>
 
         <!-- Reconnecting Banner -->
-        <div id="reconnectingBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-2 px-4 py-2.5 rounded-full bg-amber-400/15 dark:bg-amber-400/12 border border-amber-500/35 flex items-center justify-between gap-3 shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-            <span id="reconnectingText" class="text-[12.5px] font-semibold text-amber-900 dark:text-amber-200 truncate">Reconnecting...</span>
+        <div id="reconnectingBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-2 px-4 py-2.5 rounded-full bg-[#f7f128]/25 dark:bg-[#f7f128]/12 border border-[#111111]/15 dark:border-[#f7f128]/45 flex items-center justify-between gap-3 shrink-0 shadow-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#e41df2] animate-pulse shrink-0"></span>
+            <span id="reconnectingText" class="text-[12.5px] font-bold text-[#111111] dark:text-[#f7f128] truncate">Reconnecting...</span>
           </div>
-          <button id="reconnectingLeaveBtn" type="button" class="mc-mono px-3 py-1 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#f7f128] hover:text-[#111111] text-[10px] font-bold uppercase transition-colors shrink-0">
+          <button id="reconnectingLeaveBtn" type="button" class="mc-mono px-3.5 py-1.5 rounded-full bg-[#111111] dark:bg-[#f7f128] text-[#f7f128] dark:text-[#111111] hover:bg-[#e41df2] hover:text-white dark:hover:bg-[#e41df2] dark:hover:text-white text-[10px] font-bold uppercase transition-colors shrink-0">
             Leave
           </button>
         </div>
@@ -2121,12 +2121,12 @@
         const isSeen = state.lastMyMsgTs > 0 && state.peerLastSeenTs >= state.lastMyMsgTs;
         if (isSeen) {
           const name = state.stranger ? state.stranger.name : 'Stranger';
-          label.className = 'msg-delivered-label block w-full text-right px-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-300';
+          label.className = 'msg-delivered-label block w-full text-right pr-1 mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-300';
           label.dataset.seen = 'true';
           label.title = `Seen by ${name}`;
           label.textContent = 'Seen';
         } else {
-          label.className = 'msg-delivered-label block w-full text-right px-1.5 text-[10px] font-medium text-slate-400';
+          label.className = 'msg-delivered-label block w-full text-right pr-1 mt-1 text-[10px] font-medium text-slate-400';
           delete label.dataset.seen;
           label.removeAttribute('title');
           label.textContent = 'Delivered';
@@ -2327,7 +2327,7 @@
             ? `<span class="mc-mono hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f7f128] text-[#111111] text-[10px] font-bold truncate">${state.sharedTags.map(t => '#' + escapeHtml(t)).join(', ')}</span>`
             : '';
           const isReconnecting = state.connected && (state.peerReconnecting || state.selfOffline);
-          const statusDotCls = !state.connected ? 'bg-slate-400' : (isReconnecting ? 'bg-amber-500 animate-pulse' : 'bg-[#e41df2]');
+          const statusDotCls = !state.connected ? 'bg-slate-400' : (isReconnecting ? 'bg-[#f7f128] animate-pulse ring-2 ring-[#e41df2]/60' : 'bg-[#e41df2]');
           const statusText = !state.connected ? 'Offline' : (isReconnecting ? 'Reconnecting...' : (state.stranger.country || 'Online'));
           els.headerTitleArea.innerHTML = `
             <button id="viewStrangerBioHeaderBtn" type="button" class="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white hover:bg-black/[0.04] dark:bg-dc-input dark:hover:bg-dc-border border border-black/10 dark:border-dc-border transition-all min-w-0 text-left shadow-xs" title="View user's bio page">
@@ -2339,7 +2339,7 @@
               </div>
               <div class="min-w-0 flex items-center gap-1.5">
                 <span class="font-bold text-[13px] truncate text-[#111111] dark:text-white">${escapeHtml(state.stranger.name)}</span>
-                <span class="mc-mono hidden sm:inline text-[10px] uppercase ${isReconnecting ? 'text-amber-600 dark:text-amber-300 font-bold' : 'text-black/50 dark:text-white/50'} truncate">· ${escapeHtml(statusText)}</span>
+                <span class="mc-mono hidden sm:inline text-[10px] uppercase ${isReconnecting ? 'text-[#a80fb3] dark:text-[#f7f128] font-bold' : 'text-black/50 dark:text-white/50'} truncate">· ${escapeHtml(statusText)}</span>
                 ${sharedHtml}
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
               </div>
@@ -3167,20 +3167,20 @@
         if (!entries.length) {
           reactCountsEl.innerHTML = '';
         } else {
-          reactCountsEl.innerHTML = entries.map(([em, n]) => {
-            const mine = em === myEmoji;
-            return `<button type="button" data-react-pill="${escapeHtml(em)}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full border text-[11px] font-semibold transition-colors ${
-              mine
-                ? 'bg-[#f7f128]/35 border-[#e8e21a] text-[#111111] dark:text-white'
-                : 'bg-white dark:bg-dc-input border-black/10 dark:border-dc-border text-[#111111] dark:text-slate-200'
-            }" title="Toggle reaction">${escapeHtml(em)}${n > 1 ? ` <span>${n}</span>` : ''}</button>`;
-          }).join(' ');
-          reactCountsEl.querySelectorAll('[data-react-pill]').forEach((pill) => {
+          const total = entries.reduce((sum, [, n]) => sum + n, 0);
+          const hasMine = Boolean(myEmoji);
+          const emojisHtml = entries.map(([em]) => `<span class="leading-none">${escapeHtml(em)}</span>`).join('');
+          const countHtml = total > 1 ? `<span class="text-[10.5px] font-bold text-slate-600 dark:text-slate-300 leading-none ml-0.5">${total}</span>` : '';
+          reactCountsEl.innerHTML = `<button type="button" data-react-pill="${escapeHtml(myEmoji || entries[0][0])}" class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-white dark:bg-[#2c2c2e] border-2 ${
+            hasMine ? 'border-[#f7f128]' : 'border-[#fafafa] dark:border-[#000000]'
+          } shadow-[0_2px_8px_rgba(0,0,0,0.16)] ring-1 ring-black/10 dark:ring-white/15 text-[12px] leading-none hover:scale-105 transition-transform" title="${hasMine ? 'Click to remove your reaction' : 'Click to react'}">${emojisHtml}${countHtml}</button>`;
+          const pill = reactCountsEl.querySelector('[data-react-pill]');
+          if (pill) {
             pill.addEventListener('click', (e) => {
               e.stopPropagation();
               toggleMessageReaction(msgId, pill.dataset.reactPill);
             });
-          });
+          }
         }
         row.querySelectorAll('.msg-react-btn').forEach((rb) => {
           const active = rb.dataset.react === myEmoji;
@@ -3244,35 +3244,39 @@
         const row = document.createElement('div');
         row.dataset.sender = isMe ? 'me' : 'them';
         row.dataset.msgId = resolvedId;
-        row.className = `msg-row relative flex items-end gap-2 msg-animate group ${isMe ? 'justify-end' : 'justify-start'} ${sameSenderAsPrev ? '!mt-1' : '!mt-3'}`;
+        row.className = `msg-row relative flex flex-col msg-animate group w-full ${isMe ? 'items-end' : 'items-start'} ${sameSenderAsPrev ? '!mt-1' : '!mt-3'}`;
         row.dataset.rawText = text;
         row.innerHTML = `
-          <div class="swipe-reply-badge absolute ${isMe ? 'right-1' : 'left-1'} top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/10 dark:bg-white/15 text-[#111111] dark:text-white flex items-center justify-center shadow-sm" aria-hidden="true">${replyIconSvg}</div>
-          <div class="msg-slide-wrap relative flex items-end w-full ${isMe ? 'justify-end' : 'justify-start'}">
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%] sm:max-w-[68%]">
-              ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
-              ${quoteHtml}
-              <div class="flex items-center gap-1.5 ${isMe ? 'flex-row-reverse' : ''}">
-                <div class="msg-tap-target flex flex-col ${isMe ? 'items-end' : 'items-start'} min-w-0 cursor-pointer">
-                  ${text ? `<div class="${isMe ? 'hig-bubble-out' : 'hig-bubble-in'} px-4 py-2.5 text-[15px] leading-[1.42] break-words whitespace-pre-wrap">${safeText}</div>` : ''}
-                  ${media && media.type === 'image' ? `<img src="${media.dataUrl}" alt="Shared image" class="chat-img-preview max-w-[240px] sm:max-w-xs max-h-60 rounded-[20px] ${text ? 'mt-1' : ''} border border-slate-200 dark:border-dc-border cursor-pointer object-cover shadow-sm" />` : ''}
-                  ${media && media.type === 'audio' ? `<audio controls src="${media.dataUrl}" class="${text ? 'mt-1' : ''} h-9 max-w-[240px]"></audio>` : ''}
+          <div class="relative w-full">
+            <div class="swipe-reply-badge absolute ${isMe ? 'right-1' : 'left-1'} top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/10 dark:bg-white/15 text-[#111111] dark:text-white flex items-center justify-center shadow-sm" aria-hidden="true">${replyIconSvg}</div>
+            <div class="msg-slide-wrap relative flex items-end w-full ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%] sm:max-w-[68%]">
+                ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
+                ${quoteHtml}
+                <div class="flex items-center gap-1.5 ${isMe ? 'flex-row-reverse' : ''}">
+                  <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} min-w-0">
+                    <div class="msg-tap-target flex flex-col ${isMe ? 'items-end' : 'items-start'} min-w-0 cursor-pointer">
+                      ${text ? `<div class="${isMe ? 'hig-bubble-out' : 'hig-bubble-in'} px-4 py-2.5 text-[15px] leading-[1.42] break-words whitespace-pre-wrap">${safeText}</div>` : ''}
+                      ${media && media.type === 'image' ? `<img src="${media.dataUrl}" alt="Shared image" class="chat-img-preview max-w-[240px] sm:max-w-xs max-h-60 rounded-[20px] ${text ? 'mt-1' : ''} border border-slate-200 dark:border-dc-border cursor-pointer object-cover shadow-sm" />` : ''}
+                      ${media && media.type === 'audio' ? `<audio controls src="${media.dataUrl}" class="${text ? 'mt-1' : ''} h-9 max-w-[240px]"></audio>` : ''}
+                    </div>
+                    <span class="react-counts relative z-10 -mt-2.5 empty:hidden ${isMe ? 'self-end mr-1.5' : 'self-start ml-1.5'}"></span>
+                  </div>
+                  <div class="msg-actions-pill flex items-center gap-0.5 p-0.5 rounded-full bg-white/95 dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-md shrink-0">
+                    <button type="button" class="msg-reply-btn w-7 h-7 rounded-full text-slate-600 dark:text-slate-300 hover:bg-[#f7f128] hover:text-[#111111] flex items-center justify-center transition-colors" title="Reply" aria-label="Reply">${replyIconSvg}</button>
+                    <button type="button" data-react="👍" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React thumbs up">👍</button>
+                    <button type="button" data-react="❤️" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React heart">❤️</button>
+                    <button type="button" data-react="😂" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React laugh">😂</button>
+                  </div>
                 </div>
-                <div class="msg-actions-pill flex items-center gap-0.5 p-0.5 rounded-full bg-white/95 dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-md shrink-0">
-                  <button type="button" class="msg-reply-btn w-7 h-7 rounded-full text-slate-600 dark:text-slate-300 hover:bg-[#f7f128] hover:text-[#111111] flex items-center justify-center transition-colors" title="Reply" aria-label="Reply">${replyIconSvg}</button>
-                  <button type="button" data-react="👍" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React thumbs up">👍</button>
-                  <button type="button" data-react="❤️" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React heart">❤️</button>
-                  <button type="button" data-react="😂" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React laugh">😂</button>
+                <p class="translated-box hidden mt-1.5 px-3 py-1.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[13px] text-blue-700 dark:text-sky-300 leading-relaxed break-words whitespace-pre-wrap"></p>
+                <div class="flex items-center gap-2 mt-0.5 px-1.5 empty:hidden ${isMe ? 'flex-row-reverse' : ''}">
+                  <button type="button" class="msg-translate-btn text-[11px] font-medium text-dc-accent hover:underline opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">Translate</button>
                 </div>
               </div>
-              <p class="translated-box hidden mt-1.5 px-3 py-1.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[13px] text-blue-700 dark:text-sky-300 leading-relaxed break-words whitespace-pre-wrap"></p>
-              <div class="flex items-center gap-2 mt-0.5 px-1.5 ${isMe ? 'flex-row-reverse' : ''}">
-                <span class="react-counts text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
-                <button type="button" class="msg-translate-btn text-[11px] font-medium text-dc-accent hover:underline opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">Translate</button>
-              </div>
-              ${isMe ? `<span class="msg-delivered-label block w-full text-right px-1.5 text-[10px] font-medium text-slate-400">Delivered</span>` : ''}
             </div>
           </div>
+          ${isMe ? `<span class="msg-delivered-label block w-full text-right pr-1 mt-1 text-[10px] font-medium text-slate-400">Delivered</span>` : ''}
         `;
         const closeAllActions = (exceptRow) => {
           els.messagesList.querySelectorAll('.msg-row.msg-actions-open').forEach(r => {
