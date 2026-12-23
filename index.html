@@ -537,16 +537,6 @@
               </div>
               <i data-lucide="map-pin" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
             </button>
-            <button data-mode="instant" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-[#e41df2] shrink-0"></span>
-                <div class="truncate">
-                  <div class="text-[12.5px] font-bold">Instant Match</div>
-                  <div class="text-[11px] text-black/50 dark:text-white/50 truncate">Simulated strangers</div>
-                </div>
-              </div>
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
-            </button>
           </div>
         </div>
 
@@ -1754,7 +1744,7 @@
           const raw = localStorage.getItem('chitchat_prefs_v1');
           if (!raw) return;
           const saved = JSON.parse(raw);
-          if (saved.mode && (saved.mode === 'firebase' || saved.mode === 'local' || saved.mode === 'instant')) {
+          if (saved.mode && (saved.mode === 'firebase' || saved.mode === 'local')) {
             state.mode = saved.mode;
           } else {
             state.mode = 'firebase';
@@ -4340,7 +4330,6 @@
             savePrefs();
             const target = getLocalTargetCountry();
             const modeLabels = {
-              instant: 'Instant Match mode active',
               local: (target && target.toLowerCase() !== 'global') ? `Local mode active (${target})` : 'Local mode active — choose a country',
               firebase: state.fbReady ? 'Global mode active — matching anyone' : 'Global mode is unavailable right now'
             };
@@ -4429,9 +4418,7 @@
 
         els.regionFilterSelect.addEventListener('change', () => {
           state.regionFilter = els.regionFilterSelect.value;
-          if (state.mode !== 'instant') {
-            state.mode = state.regionFilter === 'all' ? 'firebase' : 'local';
-          }
+          state.mode = state.regionFilter === 'all' ? 'firebase' : 'local';
           syncCountryDropdowns();
           savePrefs();
           showToast(state.regionFilter === 'all' ? 'Global mode — matching anyone' : `Local mode — matching in ${state.regionFilter}`);
@@ -4616,7 +4603,6 @@
             savePrefs();
             const target = getLocalTargetCountry();
             const modeLabels = {
-              instant: 'Instant Match mode active',
               local: (target && target.toLowerCase() !== 'global') ? `Local mode active (${target})` : 'Local mode active — choose a country',
               firebase: state.fbReady ? 'Global mode active — matching anyone' : 'Global mode is unavailable right now'
             };
@@ -4632,9 +4618,7 @@
         // Region pills & dropdown sync
         const setRegionUI = (region) => {
           state.regionFilter = region;
-          if (state.mode !== 'instant') {
-            state.mode = region === 'all' ? 'firebase' : 'local';
-          }
+          state.mode = region === 'all' ? 'firebase' : 'local';
           syncCountryDropdowns();
           const isBd = region === 'Bangladesh';
           const isAll = region === 'all';
@@ -4848,7 +4832,6 @@
               openers: [`Hey ${state.nickname}! Good to see you again!`],
               replies: ["Good catching up with you!", "Haha what's new since we last talked?", "Nice! Tell me everything."]
             };
-            state.mode = 'instant';
             connectToStranger(matchPersona, friend.tags || []);
           } else if (delBtn) {
             state.friends = state.friends.filter(f => f.id !== delBtn.dataset.removeFriend);
