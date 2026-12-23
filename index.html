@@ -2358,6 +2358,10 @@
         });
 
         renderHeader();
+        if (window._heroGlobe) {
+          if (viewName === 'lobby') window._heroGlobe.resumeAnimation();
+          else window._heroGlobe.pauseAnimation();
+        }
         if (viewName === 'friends') renderFriends();
         if (viewName === 'history') renderHistory();
         if (viewName === 'rules') renderRulesInterests();
@@ -5069,6 +5073,12 @@
         controls.enableRotate = true;
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
+        window._heroGlobe = globe;
+        if (state.view !== 'lobby') globe.pauseAnimation();
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden || state.view !== 'lobby') globe.pauseAnimation();
+          else globe.resumeAnimation();
+        });
 
         window.addEventListener('resize', () => {
           const s = getSize();
