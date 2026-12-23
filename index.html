@@ -940,40 +940,40 @@
 
       <!-- VIEW 3: ACTIVE CHAT -->
       <section id="chatView" class="hidden mc-body wn-dots-bg flex-1 flex-col min-h-0">
-        <!-- Collapsible 2-Player Mini-Games Drawer -->
-        <div id="gameDrawer" class="hidden border-b border-slate-200 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar px-4 sm:px-6 py-3 shrink-0">
-          <div class="max-w-lg mx-auto space-y-3">
+        <!-- Collapsible 2-Player Mini-Games Drawer (WrongNumber Branded) -->
+        <div id="gameDrawer" class="hidden border-b border-black/10 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl px-4 sm:px-6 py-4 shrink-0 mc-body">
+          <div class="max-w-lg mx-auto space-y-3.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-dc-rail">
-                <button id="tabTttBtn" type="button" class="game-tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-dc-surface text-slate-900 dark:text-white shadow-sm">Tic-Tac-Toe</button>
-                <button id="tabRpsBtn" type="button" class="game-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">Rock Paper Scissors</button>
+              <div class="flex items-center gap-1 p-1 rounded-full bg-black/[0.05] dark:bg-dc-rail border border-black/5 dark:border-dc-border">
+                <button id="tabTttBtn" type="button" class="game-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-dc-surface text-[#111111] dark:text-white shadow-xs transition-colors">Tic-Tac-Toe</button>
+                <button id="tabRpsBtn" type="button" class="game-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-black/55 dark:text-white/55 transition-colors">Rock Paper Scissors</button>
               </div>
-              <button id="closeGameDrawerBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-dc-input" title="Close games">
+              <button id="closeGameDrawerBtn" type="button" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-black/50 dark:text-white/50 hover:bg-black/5 dark:hover:bg-dc-input transition-colors" title="Close games" aria-label="Close games">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
 
             <!-- Tic-Tac-Toe Panel -->
             <div id="tttPanel" class="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div id="tttBoard" class="grid grid-cols-3 gap-1.5 bg-slate-200 dark:bg-dc-rail p-1.5 rounded-xl shrink-0"></div>
-              <div class="flex-1 text-center sm:text-left space-y-2">
-                <div id="tttStatus" class="text-sm font-bold text-slate-800 dark:text-white">Your turn (X)</div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Play live with your chat partner while texting.</p>
-                <button id="tttResetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors">New Round</button>
+              <div id="tttBoard" class="grid grid-cols-3 gap-2 bg-black/[0.05] dark:bg-dc-rail p-2 rounded-2xl border border-black/5 dark:border-dc-border shrink-0"></div>
+              <div class="flex-1 text-center sm:text-left space-y-2.5">
+                <div id="tttStatus" class="text-[15px] font-bold text-[#111111] dark:text-white">Your turn (X)</div>
+                <p class="mc-mono text-[10.5px] uppercase text-black/50 dark:text-white/50">Play live with your chat partner.</p>
+                <button id="tttResetBtn" type="button" class="mc-mono px-5 py-2.5 rounded-full bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[11px] font-bold uppercase transition-colors shadow-sm">New Round</button>
               </div>
             </div>
 
             <!-- Rock-Paper-Scissors Panel -->
             <div id="rpsPanel" class="hidden space-y-3">
-              <div class="flex items-center justify-between text-xs font-semibold">
-                <span id="rpsScoreMe" class="text-indigo-500 dark:text-indigo-400">You: 0</span>
-                <span id="rpsResultText" class="text-slate-600 dark:text-slate-300">Pick your move!</span>
-                <span id="rpsScoreThem" class="text-emerald-500 dark:text-emerald-400">Stranger: 0</span>
+              <div class="flex items-center justify-between mc-mono text-[11px] uppercase font-bold">
+                <span id="rpsScoreMe" class="px-2.5 py-1 rounded-full bg-[#f7f128] text-[#111111]">You: 0</span>
+                <span id="rpsResultText" class="text-black/60 dark:text-white/60">Pick your move</span>
+                <span id="rpsScoreThem" class="px-2.5 py-1 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111]">Stranger: 0</span>
               </div>
               <div class="grid grid-cols-3 gap-2">
-                <button data-rps="rock" type="button" class="rps-move-btn py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-dc-rail hover:bg-indigo-500/15 border border-slate-200 dark:border-dc-border text-xs font-semibold transition-colors">🪨 Rock</button>
-                <button data-rps="paper" type="button" class="rps-move-btn py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-dc-rail hover:bg-indigo-500/15 border border-slate-200 dark:border-dc-border text-xs font-semibold transition-colors">📄 Paper</button>
-                <button data-rps="scissors" type="button" class="rps-move-btn py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-dc-rail hover:bg-indigo-500/15 border border-slate-200 dark:border-dc-border text-xs font-semibold transition-colors">✂️ Scissors</button>
+                <button data-rps="rock" type="button" class="rps-move-btn py-3 px-3 rounded-2xl bg-black/[0.04] dark:bg-dc-rail hover:bg-[#f7f128] hover:text-[#111111] border border-black/10 dark:border-dc-border text-xs font-bold transition-colors">🪨 Rock</button>
+                <button data-rps="paper" type="button" class="rps-move-btn py-3 px-3 rounded-2xl bg-black/[0.04] dark:bg-dc-rail hover:bg-[#f7f128] hover:text-[#111111] border border-black/10 dark:border-dc-border text-xs font-bold transition-colors">📄 Paper</button>
+                <button data-rps="scissors" type="button" class="rps-move-btn py-3 px-3 rounded-2xl bg-black/[0.04] dark:bg-dc-rail hover:bg-[#f7f128] hover:text-[#111111] border border-black/10 dark:border-dc-border text-xs font-bold transition-colors">✂️ Scissors</button>
               </div>
             </div>
           </div>
@@ -2201,7 +2201,7 @@
               peerName: state.nickname,
               peerColor: state.avatarColor
             });
-            joinFirebaseRoom(roomId, peerVal.name || 'Stranger', peerVal.color || '#23a55a');
+            joinFirebaseRoom(roomId, peerVal.name || 'Stranger', peerVal.color || '#23a55a', true);
           } else {
             state.fbQueueRef = queueListRef.push({
               uid: state.tabId,
@@ -2222,7 +2222,7 @@
                 matchRef.off();
                 matchRef.remove();
                 if (state.fbQueueRef) { state.fbQueueRef.remove(); state.fbQueueRef = null; }
-                joinFirebaseRoom(m.roomId, m.peerName || 'Stranger', m.peerColor || '#23a55a');
+                joinFirebaseRoom(m.roomId, m.peerName || 'Stranger', m.peerColor || '#23a55a', false);
               }
             });
           }
@@ -2232,9 +2232,12 @@
         });
       }
 
-      function joinFirebaseRoom(roomId, peerName, peerColor) {
+      function joinFirebaseRoom(roomId, peerName, peerColor, isHost) {
         state.fbRoomId = roomId;
+        state.ttt = { board: Array(9).fill(''), mySymbol: isHost ? 'X' : 'O', turn: 'X', winner: null };
+        state.rps = { myMove: null, theirMove: null, myScore: 0, theirScore: 0 };
         connectToStranger({ name: peerName, color: peerColor, country: 'Global' }, []);
+        renderTttBoard();
         state.fbRoomRef = state.fbDb.ref('rooms/' + roomId + '/closed');
         state.fbRoomRef.on('value', (snap) => {
           if (snap.val() === true && state.connected) {
@@ -3122,7 +3125,9 @@
         if (state.mode === 'tabs' && state.channel && state.peerTabId) {
           state.channel.postMessage({ type: 'GAME', from: state.tabId, to: state.peerTabId, payload });
         } else if (state.mode === 'firebase' && state.fbGameRef) {
-          state.fbGameRef.push({ from: state.tabId, payload, ts: Date.now() });
+          state.fbGameRef.push({ from: state.tabId, payload, ts: Date.now() }).catch(() => {
+            showToast('Could not sync game move.');
+          });
         }
       }
 
@@ -3158,8 +3163,8 @@
       function renderTttBoard() {
         const t = state.ttt;
         els.tttBoard.innerHTML = t.board.map((val, i) => `
-          <button data-ttt-cell="${i}" type="button" class="w-12 h-12 rounded-lg bg-white dark:bg-dc-surface hover:bg-slate-50 dark:hover:bg-dc-input flex items-center justify-center text-lg font-extrabold transition-colors ${
-            val === 'X' ? 'text-indigo-500' : (val === 'O' ? 'text-emerald-500' : 'text-slate-400')
+          <button data-ttt-cell="${i}" type="button" class="w-12 h-12 rounded-xl bg-white dark:bg-dc-surface border border-black/5 dark:border-dc-border hover:bg-[#f7f128]/35 flex items-center justify-center text-xl font-black transition-colors shadow-xs ${
+            val === 'X' ? 'text-[#111111] dark:text-white' : (val === 'O' ? 'text-[#e41df2]' : 'text-black/20')
           }">${val}</button>
         `).join('');
 
