@@ -1571,6 +1571,8 @@
         fbMsgRef: null,
         fbRoomRef: null,
         fbGameRef: null,
+        fbProfileRef: null,
+        lastSentProfileSig: '',
         gameOpen: false,
         activeGame: 'ttt',
         ttt: { board: Array(9).fill(''), mySymbol: 'X', turn: 'X', winner: null },
@@ -1927,10 +1929,22 @@
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
-            canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
             let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
             if (dataUrl.length > 60000) {
               dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+            }
+            if (dataUrl.length > 60000) {
+              canvas.width = 96;
+              canvas.height = 96;
+              const ctx2 = canvas.getContext('2d');
+              ctx2.fillStyle = '#ffffff';
+              ctx2.fillRect(0, 0, 96, 96);
+              ctx2.drawImage(img, sx, sy, minSide, minSide, 0, 0, 96, 96);
+              dataUrl = canvas.toDataURL('image/jpeg', 0.65);
             }
             if (isSafeAvatarUrl(dataUrl)) {
               callback(dataUrl);
@@ -1943,6 +1957,82 @@
         };
         reader.onerror = () => showToast('Could not read that file');
         reader.readAsDataURL(file);
+      }
+
+      function getMyProfileMeta() {
+        return {
+          senderName: state.nickname,
+          senderColor: state.avatarColor,
+          senderAvatar: isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : ''
+        };
+      }
+
+      function getMyProfileSig() {
+        return `${state.nickname}|${state.avatarColor}|${isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl.length + ':' + state.avatarUrl.slice(-24) : ''}`;
+      }
+
+      function refreshChatAvatars(owner) {
+        if (!els.messagesList) return;
+        const name = owner === 'me' ? state.nickname : (state.stranger ? state.stranger.name : 'Stranger');
+        const color = owner === 'me' ? state.avatarColor : (state.stranger ? state.stranger.color : '#34c759');
+        const avatarUrl = owner === 'me' ? state.avatarUrl : (state.stranger ? (state.stranger.avatarUrl || '') : '');
+        els.messagesList.querySelectorAll(`[data-avatar-owner="${owner}"]`).forEach(el => {
+          el.title = name;
+          applyAvatarEl(el, name, color, avatarUrl);
+        });
+      }
+
+      function applyPeerProfileUpdate(profile) {
+        if (!profile || !state.stranger) return;
+        let changed = false;
+        if (typeof profile.name === 'string' && profile.name.trim() && profile.name !== state.stranger.name) {
+          state.stranger.name = profile.name.trim().slice(0, 20);
+          changed = true;
+        }
+        if (typeof profile.color === 'string' && profile.color && profile.color !== state.stranger.color) {
+          state.stranger.color = profile.color;
+          changed = true;
+        }
+        if (typeof profile.avatar === 'string') {
+          const nextAvatar = isSafeAvatarUrl(profile.avatar) ? profile.avatar : '';
+          if (nextAvatar !== (state.stranger.avatarUrl || '')) {
+            state.stranger.avatarUrl = nextAvatar;
+            changed = true;
+          }
+        }
+        if (typeof profile.bio === 'string' && profile.bio.trim()) {
+          state.stranger.bio = profile.bio.trim().slice(0, 180);
+        }
+        if (typeof profile.country === 'string' && profile.country.trim()) {
+          state.stranger.country = profile.country.trim().slice(0, 28);
+        }
+        if (changed) {
+          renderHeader();
+          refreshChatAvatars('them');
+          if (state.view === 'bio' && state.bioTarget && !state.bioTarget.isSelf) {
+            state.bioTarget.name = state.stranger.name;
+            state.bioTarget.color = state.stranger.color;
+            state.bioTarget.avatarUrl = state.stranger.avatarUrl || '';
+            applyAvatarEl(els.bioAvatar, state.bioTarget.name, state.bioTarget.color, state.bioTarget.avatarUrl);
+            els.bioName.textContent = state.bioTarget.name;
+          }
+        }
+      }
+
+      function syncMyProfileToRoom() {
+        state.lastSentProfileSig = '';
+        if (!isLiveMode() || !state.connected || !state.fbDb || !state.fbRoomId) return;
+        try {
+          state.fbDb.ref('rooms/' + state.fbRoomId + '/profiles/' + state.tabId).set({
+            uid: state.tabId,
+            name: state.nickname,
+            color: state.avatarColor,
+            avatar: isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '',
+            country: getUserCountry(),
+            bio: state.bio,
+            ts: Date.now()
+          }).catch(() => {});
+        } catch (_) {}
       }
 
       function renderProfile() {
@@ -2306,8 +2396,10 @@
           if (state.fbMsgRef) { state.fbMsgRef.off(); state.fbMsgRef = null; }
           if (state.fbRoomRef) { state.fbRoomRef.off(); state.fbRoomRef = null; }
           if (state.fbGameRef) { state.fbGameRef.off(); state.fbGameRef = null; }
+          if (state.fbProfileRef) { state.fbProfileRef.off(); state.fbProfileRef = null; }
         } catch (_) {}
         state.fbRoomId = null;
+        state.lastSentProfileSig = '';
       }
 
       function startFirebaseMatching() {
@@ -2460,6 +2552,17 @@
         );
         renderTttBoard();
         renderRpsUI();
+        syncMyProfileToRoom();
+        try {
+          state.fbProfileRef = state.fbDb.ref('rooms/' + roomId + '/profiles');
+          const onPeerProfile = (snap) => {
+            const p = snap.val();
+            if (!p || p.uid === state.tabId || !state.connected) return;
+            applyPeerProfileUpdate(p);
+          };
+          state.fbProfileRef.on('child_added', onPeerProfile, () => {});
+          state.fbProfileRef.on('child_changed', onPeerProfile, () => {});
+        } catch (_) {}
         state.fbRoomRef = state.fbDb.ref('rooms/' + roomId + '/closed');
         state.fbRoomRef.on('value', (snap) => {
           if (snap.val() === true && state.connected) {
@@ -2477,6 +2580,13 @@
         state.fbMsgRef.on('child_added', (snap) => {
           const msg = snap.val();
           if (!msg || msg.from === state.tabId || !state.connected) return;
+          if (msg.senderAvatar !== undefined || msg.senderName || msg.senderColor) {
+            applyPeerProfileUpdate({
+              name: msg.senderName,
+              color: msg.senderColor,
+              avatar: msg.senderAvatar
+            });
+          }
           appendMessage('stranger', msg.text || '', msg.media || null);
           playTone('msg');
         });
@@ -2757,22 +2867,24 @@
           els.messagesList.querySelectorAll('.msg-delivered-label').forEach((el) => el.remove());
         }
 
-        // Hide previous incoming avatar in a consecutive group so avatar appears on the last bubble
-        if (!isMe && sameSenderAsPrev) {
-          const prevRows = els.messagesList.querySelectorAll('[data-sender="them"]');
+        // Hide previous avatar in a consecutive group so avatar appears on the last bubble
+        if (sameSenderAsPrev) {
+          const prevRows = els.messagesList.querySelectorAll(`[data-sender="${isMe ? 'me' : 'them'}"]`);
           const lastPrev = prevRows[prevRows.length - 1];
           const prevAvatar = lastPrev && lastPrev.querySelector('.msg-avatar');
           if (prevAvatar) prevAvatar.classList.add('invisible');
         }
+
+        const avatarHtml = `<div data-avatar-owner="${isMe ? 'me' : 'them'}" class="msg-avatar w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-white font-semibold text-[11px] shrink-0 mb-0.5 select-none shadow-sm" style="background:${color}" title="${escapeHtml(author)}">
+            ${getAvatarInnerHtml(author, avatarUrl)}
+          </div>`;
 
         const row = document.createElement('div');
         row.dataset.sender = isMe ? 'me' : 'them';
         row.className = `flex items-end gap-2 msg-animate group ${isMe ? 'justify-end' : 'justify-start'} ${sameSenderAsPrev ? '!mt-1' : '!mt-3'}`;
         row.dataset.rawText = text;
         row.innerHTML = `
-          ${!isMe ? `<div class="msg-avatar w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-white font-semibold text-[11px] shrink-0 mb-0.5 select-none shadow-sm" style="background:${color}" title="${escapeHtml(author)}">
-            ${getAvatarInnerHtml(author, avatarUrl)}
-          </div>` : ''}
+          ${!isMe ? avatarHtml : ''}
           <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[78%] sm:max-w-[65%]">
             ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
             <div class="flex items-center gap-1.5 ${isMe ? 'flex-row-reverse' : ''}">
@@ -2792,6 +2904,7 @@
               ${isMe ? `<span class="msg-delivered-label text-[10px] font-medium text-slate-400">Delivered</span>` : ''}
             </div>
           </div>
+          ${isMe ? avatarHtml : ''}
         `;
         const imgEl = row.querySelector('.chat-img-preview');
         if (imgEl) {
@@ -2865,7 +2978,10 @@
         appendMessage('me', '', media);
 
         if (isLiveMode() && state.fbMsgRef) {
-          state.fbMsgRef.push({ from: state.tabId, text: '', media, ts: Date.now() }).catch(() => {
+          const sig = getMyProfileSig();
+          const meta = sig !== state.lastSentProfileSig ? getMyProfileMeta() : {};
+          state.lastSentProfileSig = sig;
+          state.fbMsgRef.push({ from: state.tabId, text: '', media, ts: Date.now(), ...meta }).catch(() => {
             showToast(`Could not send ${media.type}. Update Firebase rules to allow media.`);
           });
           return;
@@ -3024,7 +3140,10 @@
         els.emojiPopover.classList.add('hidden');
 
         if (isLiveMode() && state.fbMsgRef) {
-          state.fbMsgRef.push({ from: state.tabId, text: clean, ts: Date.now() }).catch(() => {
+          const sig = getMyProfileSig();
+          const meta = sig !== state.lastSentProfileSig ? getMyProfileMeta() : {};
+          state.lastSentProfileSig = sig;
+          state.fbMsgRef.push({ from: state.tabId, text: clean, ts: Date.now(), ...meta }).catch(() => {
             showToast('Could not send message. Please check your connection.');
           });
           return;
@@ -4027,6 +4146,8 @@
           state.avatarUrl = isSafeAvatarUrl(tempAvatarUrl) ? tempAvatarUrl : '';
           savePrefs();
           renderProfile();
+          refreshChatAvatars('me');
+          syncMyProfileToRoom();
           syncCountryDropdowns();
           closeModal(els.profileModal);
           if (state.view === 'bio' && state.bioTarget && state.bioTarget.isSelf) {

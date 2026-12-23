@@ -23,6 +23,12 @@
         "game": {
           ".write": "auth != null"
         },
+        "profiles": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'name']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 20 && (!newData.hasChild('avatar') || (newData.child('avatar').isString() && newData.child('avatar').val().length <= 65000)))"
+          }
+        },
         "messages": {
           "$msgId": {
             ".write": "auth != null && !data.exists()",
