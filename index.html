@@ -986,6 +986,17 @@
             </div>
           </div>
 
+          <!-- Reply Preview Bar -->
+          <div id="replyBar" class="hidden mb-2 px-3 py-2 rounded-2xl bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border border-l-4 border-l-[#f7f128] flex items-center justify-between gap-2 max-w-4xl mx-auto">
+            <div class="min-w-0 flex-1">
+              <div id="replyBarAuthor" class="text-[11px] font-bold text-[#111111] dark:text-[#f7f128] truncate">Replying to Stranger</div>
+              <div id="replyBarText" class="text-[12px] text-black/65 dark:text-white/70 truncate"></div>
+            </div>
+            <button id="cancelReplyBtn" type="button" class="w-7 h-7 rounded-full inline-flex items-center justify-center text-black/50 dark:text-white/50 hover:bg-black/10 dark:hover:bg-white/10 transition-colors shrink-0" title="Cancel reply" aria-label="Cancel reply">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
           <input id="imageInput" type="file" accept="image/*" class="hidden" />
           <form id="messageForm" class="flex items-center gap-1.5 sm:gap-2 max-w-4xl mx-auto">
             <button id="skipBtn" type="button" class="mc-mono min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-full bg-[#111111] hover:bg-[#f7f128] text-white hover:text-[#111111] dark:bg-white dark:text-[#111111] dark:hover:bg-[#f7f128] font-bold text-[11px] uppercase transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-sm" title="Press Esc twice to skip" aria-label="Skip stranger">
@@ -1590,6 +1601,7 @@
         lastPeerMsgTs: 0,
         lastSeenSentTs: 0,
         peerLastSeenTs: 0,
+        replyTarget: null,
         gameOpen: false,
         activeGame: 'ttt',
         ttt: { board: Array(9).fill(''), mySymbol: 'X', turn: 'X', winner: null },
@@ -1774,6 +1786,10 @@
         voiceRecordBtn: $('voiceRecordBtn'),
         voiceTypeBtn: $('voiceTypeBtn'),
         recordingBar: $('recordingBar'),
+        replyBar: $('replyBar'),
+        replyBarAuthor: $('replyBarAuthor'),
+        replyBarText: $('replyBarText'),
+        cancelReplyBtn: $('cancelReplyBtn'),
         recordingTimer: $('recordingTimer'),
         cancelRecordBtn: $('cancelRecordBtn'),
         sendRecordBtn: $('sendRecordBtn'),
@@ -2660,7 +2676,7 @@
           if (state.lastMyMsgTs > 0 && state.peerLastSeenTs < state.lastMyMsgTs) {
             state.peerLastSeenTs = state.lastMyMsgTs;
           }
-          appendMessage('stranger', msg.text || '', msg.media || null);
+          appendMessage('stranger', msg.text || '', msg.media || null, sanitizeReplyTo(msg.replyTo), msg.msgId || snap.key || '');
           renderSeenReceipt();
           markChatAsSeen(typeof msg.ts === 'number' ? msg.ts : Date.now());
           playTone('msg');
@@ -2777,6 +2793,7 @@
         state.lastPeerMsgTs = 0;
         state.lastSeenSentTs = 0;
         state.peerLastSeenTs = 0;
+        clearReplyTarget();
         state.stranger = persona;
         state.sharedTags = sharedTags || [];
         state.connected = true;
@@ -2829,6 +2846,7 @@
         }
         state.connected = false;
         state.skipArmed = false;
+        clearReplyTarget();
         showTyping(false);
         els.messageInput.disabled = true;
         els.sendBtn.disabled = true;
@@ -2931,16 +2949,57 @@
         });
       }
 
-      function appendMessage(sender, text, media) {
+      function sanitizeReplyTo(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const author = typeof raw.author === 'string' ? raw.author.trim().slice(0, 20) : '';
+        const text = typeof raw.text === 'string' ? raw.text.trim().slice(0, 120) : '';
+        const id = typeof raw.id === 'string' ? raw.id.slice(0, 64) : '';
+        if (!author && !text) return null;
+        return { id, author: author || 'Stranger', text: text || 'Message' };
+      }
+
+      function setReplyTarget(target) {
+        const clean = sanitizeReplyTo(target);
+        if (!clean || !state.connected) return;
+        state.replyTarget = clean;
+        if (els.replyBar && els.replyBarAuthor && els.replyBarText) {
+          els.replyBarAuthor.textContent = `Replying to ${clean.author}`;
+          els.replyBarText.textContent = clean.text;
+          els.replyBar.classList.remove('hidden');
+        }
+        if (els.messageInput) els.messageInput.focus();
+      }
+
+      function clearReplyTarget() {
+        state.replyTarget = null;
+        if (els.replyBar) els.replyBar.classList.add('hidden');
+      }
+
+      function scrollToMessageById(id) {
+        if (!id || !els.messagesList) return;
+        const target = Array.from(els.messagesList.querySelectorAll('[data-msg-id]')).find(el => el.dataset.msgId === id);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const bubble = target.querySelector('.hig-bubble-in, .hig-bubble-out, .chat-img-preview, audio');
+        if (bubble) {
+          bubble.classList.add('ring-2', 'ring-[#f7f128]');
+          setTimeout(() => bubble.classList.remove('ring-2', 'ring-[#f7f128]'), 1400);
+        }
+      }
+
+      function appendMessage(sender, text, media, replyTo, msgId) {
         const now = new Date();
         const isMe = sender === 'me';
         const author = isMe ? state.nickname : (state.stranger ? state.stranger.name : 'Stranger');
         const color = isMe ? state.avatarColor : (state.stranger ? state.stranger.color : '#34c759');
         const avatarUrl = isMe ? state.avatarUrl : (state.stranger ? (state.stranger.avatarUrl || '') : '');
+        const resolvedId = msgId || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+        const cleanReply = sanitizeReplyTo(replyTo);
         const safeText = text ? escapeHtml((!isMe && state.blockLinks) ? text.replace(/https?:\/\/\S+/gi, '[link hidden for safety]') : text) : '';
         const prevMsg = state.messages[state.messages.length - 1];
         const sameSenderAsPrev = prevMsg && prevMsg.sender === sender;
-        state.messages.push({ sender, author, text: text || (media ? '[' + media.type + ']' : ''), time: formatTime(now) });
+        const snippetForReply = text ? text.slice(0, 120) : (media ? (media.type === 'image' ? '📷 Photo' : '🎤 Voice message') : '');
+        state.messages.push({ id: resolvedId, sender, author, text: text || (media ? '[' + media.type + ']' : ''), time: formatTime(now), replyTo: cleanReply });
 
         // Remove previous "Delivered" label so only the latest outgoing bubble shows it
         if (isMe) {
@@ -2959,33 +3018,55 @@
             ${getAvatarInnerHtml(author, avatarUrl)}
           </div>`;
 
+        const quoteHtml = cleanReply
+          ? `<button type="button" data-jump-msg="${escapeHtml(cleanReply.id)}" class="msg-quote-btn max-w-full mb-1 px-2.5 py-1.5 rounded-2xl border-l-2 border-[#f7f128] bg-black/[0.05] dark:bg-white/[0.08] text-left hover:opacity-85 transition-opacity ${isMe ? 'self-end' : 'self-start'}">
+              <div class="text-[10px] font-bold text-black/60 dark:text-[#f7f128] truncate">Replying to ${escapeHtml(cleanReply.author)}</div>
+              <div class="text-[11.5px] text-black/60 dark:text-white/70 truncate max-w-[220px]">${escapeHtml(cleanReply.text)}</div>
+            </button>`
+          : '';
+
+        const replyIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>';
+
         const row = document.createElement('div');
         row.dataset.sender = isMe ? 'me' : 'them';
+        row.dataset.msgId = resolvedId;
         row.className = `flex items-end gap-2 msg-animate group ${isMe ? 'justify-end' : 'justify-start'} ${sameSenderAsPrev ? '!mt-1' : '!mt-3'}`;
         row.dataset.rawText = text;
         row.innerHTML = `
           ${!isMe ? avatarHtml : ''}
           <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[78%] sm:max-w-[65%]">
             ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
+            ${quoteHtml}
             <div class="flex items-center gap-1.5 ${isMe ? 'flex-row-reverse' : ''}">
-              ${text ? `<div class="${isMe ? 'hig-bubble-out' : 'hig-bubble-in'} px-4 py-2.5 text-[15px] leading-[1.42] break-words whitespace-pre-wrap">${safeText}</div>` : ''}
-              <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} min-w-0">
+                ${text ? `<div class="${isMe ? 'hig-bubble-out' : 'hig-bubble-in'} px-4 py-2.5 text-[15px] leading-[1.42] break-words whitespace-pre-wrap">${safeText}</div>` : ''}
+                ${media && media.type === 'image' ? `<img src="${media.dataUrl}" alt="Shared image" class="chat-img-preview max-w-[240px] sm:max-w-xs max-h-60 rounded-[20px] ${text ? 'mt-1' : ''} border border-slate-200 dark:border-dc-border cursor-pointer object-cover shadow-sm" />` : ''}
+                ${media && media.type === 'audio' ? `<audio controls src="${media.dataUrl}" class="${text ? 'mt-1' : ''} h-9 max-w-[240px]"></audio>` : ''}
+              </div>
+              <div class="flex items-center gap-0.5 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                <button type="button" class="msg-reply-btn w-6 h-6 rounded-full bg-slate-100 dark:bg-dc-input text-slate-600 dark:text-slate-300 hover:bg-[#f7f128] hover:text-[#111111] flex items-center justify-center transition-colors" title="Reply" aria-label="Reply">${replyIconSvg}</button>
                 <button type="button" data-react="👍" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-dc-input hover:scale-110 transition-transform" aria-label="React thumbs up">👍</button>
                 <button type="button" data-react="❤️" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-dc-input hover:scale-110 transition-transform" aria-label="React heart">❤️</button>
                 <button type="button" data-react="😂" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-dc-input hover:scale-110 transition-transform" aria-label="React laugh">😂</button>
               </div>
             </div>
-            ${media && media.type === 'image' ? `<img src="${media.dataUrl}" alt="Shared image" class="chat-img-preview max-w-[240px] sm:max-w-xs max-h-60 rounded-[20px] mt-1 border border-slate-200 dark:border-dc-border cursor-pointer object-cover shadow-sm" />` : ''}
-            ${media && media.type === 'audio' ? `<audio controls src="${media.dataUrl}" class="mt-1 h-9 max-w-[240px]"></audio>` : ''}
             <p class="translated-box hidden mt-1.5 px-3 py-1.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[13px] text-blue-700 dark:text-sky-300 leading-relaxed break-words whitespace-pre-wrap"></p>
             <div class="flex items-center gap-2 mt-0.5 px-1.5 ${isMe ? 'flex-row-reverse' : ''}">
               <span class="react-counts text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
-              <button type="button" class="msg-translate-btn text-[11px] font-medium text-dc-accent hover:underline ${isMe ? 'opacity-0 group-hover:opacity-100' : 'opacity-0 group-hover:opacity-100'} focus:opacity-100 transition-opacity">Translate</button>
+              <button type="button" class="msg-translate-btn text-[11px] font-medium text-dc-accent hover:underline opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">Translate</button>
               ${isMe ? `<span class="msg-delivered-label text-[10px] font-medium text-slate-400">Delivered</span>` : ''}
             </div>
           </div>
           ${isMe ? avatarHtml : ''}
         `;
+        const quoteBtn = row.querySelector('.msg-quote-btn');
+        if (quoteBtn) {
+          quoteBtn.addEventListener('click', () => scrollToMessageById(quoteBtn.dataset.jumpMsg));
+        }
+        const replyBtn = row.querySelector('.msg-reply-btn');
+        if (replyBtn) {
+          replyBtn.addEventListener('click', () => setReplyTarget({ id: resolvedId, author, text: snippetForReply }));
+        }
         const imgEl = row.querySelector('.chat-img-preview');
         if (imgEl) {
           imgEl.addEventListener('click', () => {
@@ -3056,14 +3137,19 @@
       function sendMediaMessage(media) {
         if (!state.connected || !media) return;
         const msgTs = Date.now();
+        const msgId = 'm_' + msgTs + '_' + Math.random().toString(36).slice(2, 6);
+        const replyTo = sanitizeReplyTo(state.replyTarget);
+        clearReplyTarget();
         state.lastMyMsgTs = msgTs;
-        appendMessage('me', '', media);
+        appendMessage('me', '', media, replyTo, msgId);
 
         if (isLiveMode() && state.fbMsgRef) {
           const sig = getMyProfileSig();
           const meta = sig !== state.lastSentProfileSig ? getMyProfileMeta() : {};
           state.lastSentProfileSig = sig;
-          state.fbMsgRef.push({ from: state.tabId, text: '', media, ts: msgTs, ...meta }).catch(() => {
+          const payload = { from: state.tabId, text: '', media, ts: msgTs, msgId, ...meta };
+          if (replyTo) payload.replyTo = replyTo;
+          state.fbMsgRef.push(payload).catch(() => {
             state.lastSentProfileSig = '';
             showToast(`Could not send ${media.type}. Update Firebase rules to allow media.`);
           });
@@ -3224,9 +3310,12 @@
           return;
         }
         const msgTs = Date.now();
+        const msgId = 'm_' + msgTs + '_' + Math.random().toString(36).slice(2, 6);
+        const replyTo = sanitizeReplyTo(state.replyTarget);
+        clearReplyTarget();
         state.lastSentTs = msgTs;
         state.lastMyMsgTs = msgTs;
-        appendMessage('me', clean);
+        appendMessage('me', clean, null, replyTo, msgId);
         els.messageInput.value = '';
         els.emojiPopover.classList.add('hidden');
 
@@ -3234,7 +3323,9 @@
           const sig = getMyProfileSig();
           const meta = sig !== state.lastSentProfileSig ? getMyProfileMeta() : {};
           state.lastSentProfileSig = sig;
-          state.fbMsgRef.push({ from: state.tabId, text: clean, ts: msgTs, ...meta }).catch(() => {
+          const payload = { from: state.tabId, text: clean, ts: msgTs, msgId, ...meta };
+          if (replyTo) payload.replyTo = replyTo;
+          state.fbMsgRef.push(payload).catch(() => {
             state.lastSentProfileSig = '';
             showToast('Could not send message. Please check your connection.');
           });
@@ -4324,6 +4415,13 @@
           });
         }
 
+        if (els.cancelReplyBtn) {
+          els.cancelReplyBtn.addEventListener('click', () => {
+            clearReplyTarget();
+            els.messageInput.focus();
+          });
+        }
+
         // Keyboard shortcuts: Esc to skip, Enter when disconnected for new match
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
@@ -4346,6 +4444,10 @@
             }
             if (!els.emojiPopover.classList.contains('hidden')) {
               els.emojiPopover.classList.add('hidden');
+              return;
+            }
+            if (state.replyTarget) {
+              clearReplyTarget();
               return;
             }
             if (state.view === 'chat') {
