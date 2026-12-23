@@ -2761,7 +2761,23 @@
             state.interests.length
               ? `No real strangers are online right now, so I'm WrongNumber AI! Want to talk about ${topicLabel}?`
               : `No real strangers are online right now, so I'm WrongNumber AI! What's on your mind today?`
-          ]
+          ],
+          replies: state.interests.length
+            ? [
+                `Awesome! What got you into ${topics[0]}?`,
+                `I love ${topicLabel} too. What's a favorite you'd recommend?`,
+                `Nice! Tell me more — what are you enjoying most about ${topics[topics.length - 1]} lately?`,
+                `That's cool! If you could pick one favorite from ${topicLabel}, what would it be?`,
+                `Fun pick! By the way, you can also play Tic-Tac-Toe or Rock-Paper-Scissors with me while waiting for a human.`,
+                `Totally! Anything new happening in your day besides ${topics[0]}?`
+              ]
+            : [
+                `Tell me more! What kind of things are you into?`,
+                `Nice! What's been the highlight of your day so far?`,
+                `Cool — want to talk movies, music, tech, or play a quick mini-game?`,
+                `Gotcha! If you could teleport anywhere right now, where would you go?`,
+                `That sounds fun! Feel free to tap Skip anytime to check if a real person joined.`
+              ]
         };
         const prevMode = state.mode;
         state.connected = true;
@@ -3543,15 +3559,19 @@
           return "It was really fun talking! Catch you around 👋";
         }
         if (lower.includes('?')) {
+          const qTopic = (p && Array.isArray(p.tags) && p.tags[0]) ? p.tags[0] : 'chatting';
           const qReplies = [
             "Good question! Honestly I'd probably go with something spontaneous.",
             "Hmm, tough one—probably late-night music and a good conversation like this.",
-            `Definitely! Especially when it comes to ${p.tags[0]}. What about you?`,
+            `Definitely! Especially when it comes to ${qTopic}. What about you?`,
             "I've been thinking about that lately too. What's your take?"
           ];
           return qReplies[Math.floor(Math.random() * qReplies.length)];
         }
-        return p.replies[Math.floor(Math.random() * p.replies.length)];
+        const pool = (p && Array.isArray(p.replies) && p.replies.length)
+          ? p.replies
+          : ["Tell me more about that!", "Nice — what else is on your mind today?", "That's cool! What are you into lately?"];
+        return pool[Math.floor(Math.random() * pool.length)];
       }
 
       // ---------- Media (Images, Voice Recording & Voice Typing) ----------
