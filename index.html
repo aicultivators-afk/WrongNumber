@@ -1234,48 +1234,50 @@
         </div>
       </section>
 
-      <!-- VIEW 6: USER BIO PAGE -->
-      <section id="bioView" class="hidden flex-1 overflow-y-auto p-5 sm:p-8">
+      <!-- VIEW 6: USER BIO PAGE (WrongNumber Branded) -->
+      <section id="bioView" class="hidden mc-body flex-1 overflow-y-auto p-5 sm:p-8 bg-[#fafafa] dark:bg-[#0c0c0e]">
         <div class="max-w-xl mx-auto space-y-5">
-          <button id="bioBackBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-dc-accent transition-colors">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <button id="bioBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-xs font-semibold text-[#111111] dark:text-white hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] transition-colors">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             <span id="bioBackLabel">Back</span>
           </button>
 
-          <div class="rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border overflow-hidden shadow-sm">
-            <!-- Banner -->
-            <div id="bioBanner" class="h-24 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500"></div>
+          <div class="rounded-3xl bg-white dark:bg-[#141417] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden shadow-sm">
+            <!-- Signature Black Brand Banner -->
+            <div id="bioBanner" class="h-28 relative overflow-hidden" style="background: radial-gradient(ellipse 65% 90% at 88% 10%, rgba(247, 241, 40, 0.22) 0%, rgba(0, 0, 0, 0) 60%), radial-gradient(ellipse 55% 80% at 15% 95%, rgba(228, 29, 242, 0.24) 0%, rgba(0, 0, 0, 0) 60%), #0b0b0c;"></div>
 
-            <div class="px-5 pb-5">
-              <!-- Avatar & Primary Action -->
-              <div class="flex items-end justify-between -mt-10 mb-4 gap-3">
-                <div id="bioAvatar" class="w-20 h-20 rounded-2xl border-4 border-white dark:border-dc-surface flex items-center justify-center text-white text-2xl font-extrabold shadow-md select-none">
+            <div class="px-6 pb-6">
+              <!-- Circular Apple-style Avatar & Primary Action -->
+              <div class="flex items-end justify-between -mt-12 mb-4 gap-3 relative z-10">
+                <div id="bioAvatar" class="w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-[#141417] flex items-center justify-center text-white text-3xl font-extrabold shadow-lg select-none bg-[#111111]">
                   G
                 </div>
-                <div id="bioActions" class="flex items-center gap-2"></div>
+                <div id="bioActions" class="flex items-center gap-2 pb-1"></div>
               </div>
 
               <!-- Name & Meta -->
-              <div class="space-y-1 mb-4">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h2 id="bioName" class="text-xl font-bold">Guest</h2>
-                  <span id="bioStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-500">Online</span>
+              <div class="space-y-1.5 mb-5">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h2 id="bioName" class="mc-display text-2xl sm:text-[1.75rem] tracking-[-0.03em] text-[#111111] dark:text-white">Guest</h2>
+                  <span id="bioStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/[0.05] dark:bg-white/[0.08] text-[#111111] dark:text-white">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2]"></span>Online
+                  </span>
                 </div>
-                <div id="bioMeta" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <div id="bioMeta" class="text-[13px] text-black/55 dark:text-white/55 flex items-center gap-1.5 font-medium">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                   <span id="bioCountry">Global</span>
                 </div>
               </div>
 
               <!-- About / Bio -->
-              <div class="p-4 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200 dark:border-dc-border space-y-1.5 mb-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">About</div>
-                <p id="bioText" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap break-words"></p>
+              <div class="p-4 rounded-2xl bg-[#f7f7f8] dark:bg-white/[0.05] space-y-1.5 mb-5">
+                <div class="mc-mono text-[10px] font-bold uppercase text-black/45 dark:text-white/45">About</div>
+                <p id="bioText" class="text-[14.5px] text-[#111111]/85 dark:text-white/85 leading-relaxed whitespace-pre-wrap break-words"></p>
               </div>
 
               <!-- Interests -->
-              <div class="space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Interests</div>
+              <div class="space-y-2.5">
+                <div class="mc-mono text-[10px] font-bold uppercase text-black/45 dark:text-white/45">Interests</div>
                 <div id="bioTags" class="flex flex-wrap gap-1.5"></div>
               </div>
             </div>
@@ -1301,70 +1303,75 @@
     </main>
   </div>
 
-  <!-- Profile Modal -->
-  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border p-5 shadow-2xl space-y-4">
+  <!-- Profile Modal (WrongNumber Branded + Apple-Style Circular Avatars) -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4 mc-body">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#141417] border border-black/[0.08] dark:border-white/[0.1] p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Anonymous Profile</h3>
-        <button id="closeProfileModalBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-dc-input">
+        <h3 class="mc-display text-lg tracking-[-0.02em] text-[#111111] dark:text-white">Edit Profile</h3>
+        <button id="closeProfileModalBtn" type="button" class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-black/[0.05] dark:bg-white/[0.08] text-black/60 dark:text-white/60 hover:bg-[#111111] hover:text-white transition-colors">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="space-y-3">
-        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200 dark:border-dc-border">
-          <div id="profileAvatarPreview" class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-white text-xl font-extrabold shrink-0 select-none shadow-sm">
+      <div class="space-y-4">
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-[#f7f7f8] dark:bg-white/[0.05]">
+          <div id="profileAvatarPreview" class="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center text-white text-2xl font-extrabold shrink-0 select-none shadow-md ring-2 ring-white dark:ring-white/15">
             G
           </div>
           <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">Profile Picture</div>
+            <div class="text-[13px] font-bold text-[#111111] dark:text-white">Profile Picture</div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button id="uploadAvatarBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[11px] font-bold transition-colors">
+              <button id="uploadAvatarBtn" type="button" class="mc-mono px-3.5 py-1.5 rounded-full bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[10.5px] uppercase font-bold transition-colors">
                 Upload Photo
               </button>
-              <button id="removeAvatarBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-dc-input hover:text-rose-500 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors">
+              <button id="removeAvatarBtn" type="button" class="hidden mc-mono px-3 py-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:text-rose-500 text-[#111111] dark:text-white text-[10.5px] uppercase font-semibold transition-colors">
                 Remove
               </button>
             </div>
-            <div class="text-[10px] text-slate-400">Square cropped, resized automatically</div>
+            <div class="text-[11px] text-black/45 dark:text-white/45">Auto-cropped circular portrait</div>
             <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
           </div>
         </div>
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Choose an Avatar</span>
-            <span class="text-[10px] text-slate-400">32 avatars</span>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[12.5px] font-semibold text-[#111111] dark:text-white">Choose an avatar</span>
+            <span class="mc-mono text-[10px] uppercase text-black/45 dark:text-white/45">36 styles</span>
           </div>
-          <div id="continentalAvatarGrid" class="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+          <div id="continentalAvatarGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-3 max-h-60 overflow-y-auto p-2"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="nicknameInput" class="block text-[12.5px] font-semibold text-[#111111] dark:text-white mb-1.5">Display Name</label>
+            <input id="nicknameInput" type="text" maxlength="20" class="w-full h-[42px] px-3.5 text-[14px] rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label for="countryInput" class="block text-[12.5px] font-semibold text-[#111111] dark:text-white mb-1.5">Region</label>
+            <input id="countryInput" type="text" maxlength="28" placeholder="e.g. Global" class="w-full h-[42px] px-3.5 text-[14px] rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none" />
+          </div>
         </div>
         <div>
-          <label for="nicknameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
-          <input id="nicknameInput" type="text" maxlength="20" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent" />
+          <label for="genderInput" class="block text-[12.5px] font-semibold text-[#111111] dark:text-white mb-1.5">Your Gender</label>
+          <div class="relative">
+            <select id="genderInput" class="appearance-none w-full h-[42px] pl-3.5 pr-9 text-[14px] font-medium rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none cursor-pointer">
+              <option value="Unspecified">Prefer not to say</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-black/45 dark:text-white/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
         </div>
         <div>
-          <label for="countryInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Location / Region (Optional)</label>
-          <input id="countryInput" type="text" maxlength="28" placeholder="e.g. United States, Japan, Global" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent" />
+          <label for="bioInput" class="block text-[12.5px] font-semibold text-[#111111] dark:text-white mb-1.5">About you</label>
+          <textarea id="bioInput" rows="3" maxlength="180" placeholder="Tell strangers a little about what you're into..." class="w-full px-3.5 py-2.5 text-[14px] rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none resize-none"></textarea>
         </div>
         <div>
-          <label for="genderInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Your Gender</label>
-          <select id="genderInput" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent">
-            <option value="Unspecified">Prefer not to say</option>
-            <option value="Female">Female</option>
-            <option value="Male">Male</option>
-            <option value="Non-binary">Non-binary</option>
-          </select>
-        </div>
-        <div>
-          <label for="bioInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Your Bio</label>
-          <textarea id="bioInput" rows="3" maxlength="180" placeholder="Tell strangers a little about what you're into..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent resize-none"></textarea>
-        </div>
-        <div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Avatar Color (Fallback)</div>
+          <div class="text-[12.5px] font-semibold text-[#111111] dark:text-white mb-2">Fallback color</div>
           <div id="avatarColorSwatches" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="cancelProfileBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-dc-input text-xs font-semibold">Cancel</button>
-        <button id="saveProfileBtn" type="button" class="px-4 py-2 rounded-xl bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold">Save</button>
+        <button id="cancelProfileBtn" type="button" class="mc-mono px-4 py-2.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#111111] dark:text-white text-[11px] uppercase font-bold hover:bg-black/10 transition-colors">Cancel</button>
+        <button id="saveProfileBtn" type="button" class="mc-mono px-6 py-2.5 rounded-full bg-[#e41df2] hover:bg-[#f7f128] hover:text-[#111111] text-white text-[11px] uppercase font-bold transition-colors shadow-md shadow-fuchsia-600/20">Save</button>
       </div>
     </div>
   </div>
@@ -2057,7 +2064,7 @@
       function isSafeAvatarUrl(url) {
         if (typeof url !== 'string' || url.length > 65000) return false;
         return /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(url)
-          || /^assets\/avatars\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(url);
+          || /^assets\/avatars(?:-3d)?\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(url);
       }
 
       function getAvatarInnerHtml(name, avatarUrl) {
@@ -3947,30 +3954,32 @@
         if (state.view !== 'bio') state.previousView = state.view;
         state.bioTarget = profile;
 
-        applyAvatarEl(els.bioAvatar, profile.name, profile.color || '#5865f2', profile.avatarUrl);
-        els.bioBanner.style.background = `linear-gradient(135deg, ${profile.color || '#5865f2'}, #8b5cf6, #0ea5e9)`;
+        applyAvatarEl(els.bioAvatar, profile.name, profile.color || '#111111', profile.avatarUrl);
+        els.bioBanner.style.background = `radial-gradient(ellipse 65% 90% at 88% 10%, rgba(247, 241, 40, 0.24) 0%, rgba(0, 0, 0, 0) 60%), radial-gradient(ellipse 55% 80% at 15% 95%, rgba(228, 29, 242, 0.24) 0%, rgba(0, 0, 0, 0) 60%), #0b0b0c`;
         els.bioName.textContent = profile.name;
         els.bioCountry.textContent = profile.country || 'Global';
         els.bioText.textContent = profile.bio || 'No bio added yet.';
 
         const isOnline = profile.isSelf || profile.online;
-        els.bioStatusBadge.textContent = isOnline ? 'Online' : 'Offline';
+        els.bioStatusBadge.innerHTML = isOnline
+          ? '<span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] animate-pulse"></span><span>Online</span>'
+          : '<span class="w-1.5 h-1.5 rounded-full bg-black/30 dark:bg-white/30"></span><span>Offline</span>';
         els.bioStatusBadge.className = isOnline
-          ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-500'
-          : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-400';
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/[0.05] dark:bg-white/[0.08] text-[#111111] dark:text-white'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/[0.04] dark:bg-white/[0.05] text-black/45 dark:text-white/45';
 
         const tags = profile.tags || [];
         els.bioTags.innerHTML = tags.length
-          ? tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-medium">#${escapeHtml(t)}</span>`).join('')
-          : '<span class="text-xs text-slate-400 italic">No interest tags listed</span>';
+          ? tags.map(t => `<span class="px-3 py-1 rounded-full bg-[#111111] dark:bg-[#f7f128] text-white dark:text-[#111111] text-[12px] font-semibold">#${escapeHtml(t)}</span>`).join('')
+          : '<span class="text-xs text-black/40 dark:text-white/40 italic">No interest tags listed</span>';
 
         els.bioBackLabel.textContent = state.previousView === 'chat' ? 'Back to Chat' : (state.previousView === 'friends' ? 'Back to Friends' : 'Back');
 
         if (profile.isSelf) {
           els.bioActions.innerHTML = `
-            <button id="bioEditSelfBtn" type="button" class="px-3.5 py-2 rounded-xl bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
+            <button id="bioEditSelfBtn" type="button" class="mc-mono px-4 py-2 rounded-full bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[11px] uppercase font-bold transition-colors flex items-center gap-1.5 shadow-sm">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              <span>Edit Profile &amp; Bio</span>
+              <span>Edit Profile</span>
             </button>
           `;
           lucide.createIcons();
@@ -3978,8 +3987,8 @@
         } else {
           const isFriend = state.friends.some(f => f.name === profile.name);
           els.bioActions.innerHTML = `
-            <button id="bioToggleFriendBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
-              isFriend ? 'bg-emerald-500/15 text-emerald-500' : 'bg-dc-accent hover:bg-dc-accentHover text-white'
+            <button id="bioToggleFriendBtn" type="button" class="mc-mono px-4 py-2 rounded-full text-[11px] uppercase font-bold transition-colors flex items-center gap-1.5 shadow-sm ${
+              isFriend ? 'bg-[#111111] text-[#f7f128]' : 'bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111]'
             }">
               <i data-lucide="${isFriend ? 'user-check' : 'user-plus'}" class="w-3.5 h-3.5"></i>
               <span>${isFriend ? 'Saved Friend' : 'Add Friend'}</span>
@@ -4046,6 +4055,10 @@
       }
 
       const CONTINENTAL_AVATARS = [
+        { url: 'assets/avatars-3d/memoji-1.jpg', label: 'Aarav' },
+        { url: 'assets/avatars-3d/memoji-2.jpg', label: 'Chloe' },
+        { url: 'assets/avatars-3d/memoji-3.jpg', label: 'Malik' },
+        { url: 'assets/avatars-3d/memoji-4.jpg', label: 'Salma' },
         { url: 'assets/avatars/asia-f.jpg', label: 'Amina' },
         { url: 'assets/avatars/hijab-lavender.jpg', label: 'Nadia' },
         { url: 'assets/avatars/hijab-blush.jpg', label: 'Zara' },
@@ -4085,15 +4098,14 @@
         els.continentalAvatarGrid.innerHTML = CONTINENTAL_AVATARS.map(av => {
           const active = tempAvatarUrl === av.url;
           return `
-            <button data-preset-avatar="${escapeHtml(av.url)}" type="button" class="group relative flex flex-col items-center gap-1 p-1 rounded-xl border transition-all ${
-              active
-                ? 'border-[#e41df2] bg-[#f7f128]/25 dark:bg-[#f7f128]/15 ring-2 ring-[#f7f128]'
-                : 'border-slate-200 dark:border-dc-border bg-slate-50 dark:bg-dc-rail hover:border-[#f7f128]'
-            }" title="${escapeHtml(av.label)}">
-              <span class="w-12 h-12 rounded-xl overflow-hidden block shadow-xs">
-                <img src="${escapeHtml(av.url)}" alt="${escapeHtml(av.label)} avatar" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+            <button data-preset-avatar="${escapeHtml(av.url)}" type="button" aria-label="${escapeHtml(av.label)}" title="${escapeHtml(av.label)}" class="group relative flex items-center justify-center rounded-full focus:outline-none">
+              <span class="w-16 h-16 rounded-full overflow-hidden block shadow-sm transition-all ${
+                active
+                  ? 'ring-[3px] ring-[#e41df2] ring-offset-2 ring-offset-white dark:ring-offset-[#141417] scale-105'
+                  : 'ring-1 ring-black/[0.08] dark:ring-white/10 group-hover:ring-2 group-hover:ring-[#f7f128] group-hover:scale-105'
+              }">
+                <img src="${escapeHtml(av.url)}" alt="${escapeHtml(av.label)} avatar" loading="lazy" class="w-full h-full object-cover" />
               </span>
-              <span class="text-[9.5px] font-semibold text-slate-600 dark:text-slate-300 leading-none truncate max-w-full">${escapeHtml(av.label)}</span>
             </button>
           `;
         }).join('');
@@ -4104,7 +4116,7 @@
       function renderAvatarSwatches() {
         els.avatarColorSwatches.innerHTML = AVATAR_COLORS.map(c => `
           <button data-swatch="${c}" type="button" class="w-7 h-7 rounded-full transition-transform ${
-            tempAvatarColor === c ? 'ring-2 ring-offset-2 ring-dc-accent dark:ring-offset-dc-surface scale-110' : 'hover:scale-105'
+            tempAvatarColor === c ? 'ring-2 ring-offset-2 ring-[#111111] dark:ring-[#f7f128] dark:ring-offset-[#141417] scale-110' : 'hover:scale-105'
           }" style="background:${c}" aria-label="Color ${c}"></button>
         `).join('');
       }
