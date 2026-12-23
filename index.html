@@ -957,32 +957,6 @@
 
         <!-- Bottom Composer (Mobbin / Messages-inspired Pill Dock) -->
         <div class="hig-composer-shell px-3 sm:px-5 pt-2.5 shrink-0 relative">
-          <!-- Plus Action Menu Popover (WrongNumber Branded) -->
-          <div id="composerMenuPopover" class="hidden absolute bottom-[74px] left-3 sm:left-6 z-30 w-64 p-2 rounded-3xl bg-white dark:bg-dc-sidebar border border-black/10 dark:border-dc-border shadow-2xl shadow-black/12 space-y-0.5 mc-body">
-            <div class="mc-mono text-[9.5px] uppercase font-semibold text-black/40 dark:text-white/40 px-3 pt-1.5 pb-1">Quick Actions</div>
-            <button id="imageUploadBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
-              <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="image" class="w-4 h-4"></i></span>
-              <span>Send Image</span>
-            </button>
-            <button id="voiceTypeBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
-              <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="mic" class="w-4 h-4"></i></span>
-              <span>Voice Typing</span>
-            </button>
-            <button id="translateDraftBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
-              <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="languages" class="w-4 h-4"></i></span>
-              <span>Translate Draft</span>
-            </button>
-            <div class="my-1.5 border-t border-black/8 dark:border-dc-border mx-2"></div>
-            <button id="icebreakerBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
-              <span class="w-8 h-8 rounded-xl bg-[#111111] dark:bg-white text-[#f7f128] dark:text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
-              <span>Icebreaker Question</span>
-            </button>
-            <button id="topicDropBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
-              <span class="w-8 h-8 rounded-xl bg-[#111111] dark:bg-white text-[#f7f128] dark:text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="dices" class="w-4 h-4"></i></span>
-              <span>Would You Rather</span>
-            </button>
-          </div>
-
           <!-- Emoji Picker Popover -->
           <div id="emojiPopover" class="hidden absolute bottom-[74px] right-4 sm:right-16 z-30 w-64 p-2.5 rounded-2xl bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl border border-slate-200 dark:border-dc-border shadow-2xl shadow-black/10">
             <div class="text-[11px] font-semibold text-slate-400 mb-2 px-1">Quick Emojis</div>
@@ -1008,9 +982,36 @@
               <span id="skipBtnLabel" class="hidden sm:inline">Skip</span>
             </button>
 
-            <button id="composerMenuBtn" type="button" class="w-[44px] h-[44px] rounded-full bg-white hover:bg-[#f7f128] dark:bg-dc-input dark:hover:bg-[#f7f128] text-[#111111] dark:text-white dark:hover:text-[#111111] transition-all shrink-0 flex items-center justify-center border border-black/12 dark:border-dc-border active:scale-95 shadow-xs" title="More actions" aria-label="More actions" aria-expanded="false">
-              <i data-lucide="plus" class="w-5 h-5 stroke-[2.25]"></i>
-            </button>
+            <div class="relative shrink-0">
+              <!-- Plus Action Menu Popover (anchored directly above + button) -->
+              <div id="composerMenuPopover" class="hidden absolute bottom-[calc(100%+12px)] left-0 z-30 w-64 p-2 rounded-3xl bg-white dark:bg-dc-sidebar border border-black/10 dark:border-dc-border shadow-2xl shadow-black/12 space-y-0.5 mc-body">
+                <div class="mc-mono text-[9.5px] uppercase font-semibold text-black/40 dark:text-white/40 px-3 pt-1.5 pb-1">Quick Actions</div>
+                <button id="imageUploadBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+                  <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="image" class="w-4 h-4"></i></span>
+                  <span>Send Image</span>
+                </button>
+                <button id="voiceTypeBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+                  <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="mic" class="w-4 h-4"></i></span>
+                  <span>Voice Typing</span>
+                </button>
+                <button id="translateDraftBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+                  <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="languages" class="w-4 h-4"></i></span>
+                  <span>Translate Draft</span>
+                </button>
+                <div class="my-1.5 border-t border-black/8 dark:border-dc-border mx-2"></div>
+                <button id="icebreakerBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+                  <span class="w-8 h-8 rounded-xl bg-[#111111] dark:bg-white text-[#f7f128] dark:text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+                  <span>Icebreaker Question</span>
+                </button>
+                <button id="topicDropBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+                  <span class="w-8 h-8 rounded-xl bg-[#111111] dark:bg-white text-[#f7f128] dark:text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="dices" class="w-4 h-4"></i></span>
+                  <span>Would You Rather</span>
+                </button>
+              </div>
+              <button id="composerMenuBtn" type="button" class="w-[44px] h-[44px] rounded-full bg-white hover:bg-[#f7f128] dark:bg-dc-input dark:hover:bg-[#f7f128] text-[#111111] dark:text-white dark:hover:text-[#111111] transition-all shrink-0 flex items-center justify-center border border-black/12 dark:border-dc-border active:scale-95 shadow-xs" title="More actions" aria-label="More actions" aria-expanded="false">
+                <i data-lucide="plus" class="w-5 h-5 stroke-[2.25]"></i>
+              </button>
+            </div>
 
             <div class="hig-composer-pill flex-1 flex items-center pl-4 pr-1.5 gap-0.5 transition-all min-w-0">
               <input
