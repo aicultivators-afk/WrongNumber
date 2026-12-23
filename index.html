@@ -1341,10 +1341,10 @@
         </div>
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Choose a Continental Avatar</span>
-            <span class="text-[10px] text-slate-400">6 continents</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Choose an Avatar</span>
+            <span class="text-[10px] text-slate-400">32 avatars</span>
           </div>
-          <div id="continentalAvatarGrid" class="grid grid-cols-4 gap-2"></div>
+          <div id="continentalAvatarGrid" class="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1"></div>
         </div>
         <div>
           <label for="nicknameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
@@ -4028,18 +4028,38 @@
       }
 
       const CONTINENTAL_AVATARS = [
-        { url: 'assets/avatars/asia-f.jpg', label: 'Asia' },
-        { url: 'assets/avatars/asia-m.jpg', label: 'Asia' },
-        { url: 'assets/avatars/africa-f.jpg', label: 'Africa' },
-        { url: 'assets/avatars/africa-m.jpg', label: 'Africa' },
-        { url: 'assets/avatars/europe-f.jpg', label: 'Europe' },
-        { url: 'assets/avatars/europe-m.jpg', label: 'Europe' },
-        { url: 'assets/avatars/namerica-f.jpg', label: 'N. America' },
-        { url: 'assets/avatars/namerica-m.jpg', label: 'N. America' },
-        { url: 'assets/avatars/samerica-f.jpg', label: 'S. America' },
-        { url: 'assets/avatars/samerica-m.jpg', label: 'S. America' },
-        { url: 'assets/avatars/oceania-f.jpg', label: 'Oceania' },
-        { url: 'assets/avatars/oceania-m.jpg', label: 'Oceania' }
+        { url: 'assets/avatars/asia-f.jpg', label: 'Amina' },
+        { url: 'assets/avatars/hijab-lavender.jpg', label: 'Nadia' },
+        { url: 'assets/avatars/hijab-blush.jpg', label: 'Zara' },
+        { url: 'assets/avatars/hijab-olive.jpg', label: 'Hana' },
+        { url: 'assets/avatars/hijab-navy.jpg', label: 'Laila' },
+        { url: 'assets/avatars/sasia-bindi.jpg', label: 'Priya' },
+        { url: 'assets/avatars/sasia-glasses.jpg', label: 'Anika' },
+        { url: 'assets/avatars/asia-m.jpg', label: 'Arjun' },
+        { url: 'assets/avatars/sasia-hoodie.jpg', label: 'Rafi' },
+        { url: 'assets/avatars/sasia-cap.jpg', label: 'Tariq' },
+        { url: 'assets/avatars/easia-f-bob.jpg', label: 'Mina' },
+        { url: 'assets/avatars/easia-f-buns.jpg', label: 'Sora' },
+        { url: 'assets/avatars/easia-m-wave.jpg', label: 'Kenji' },
+        { url: 'assets/avatars/easia-m-headphones.jpg', label: 'Jiwon' },
+        { url: 'assets/avatars/mena-m-keffiyeh.jpg', label: 'Omar' },
+        { url: 'assets/avatars/mena-f-curls.jpg', label: 'Yasmin' },
+        { url: 'assets/avatars/africa-f.jpg', label: 'Zuri' },
+        { url: 'assets/avatars/africa-m.jpg', label: 'Kofi' },
+        { url: 'assets/avatars/africa-f-braids.jpg', label: 'Amara' },
+        { url: 'assets/avatars/africa-m-locs.jpg', label: 'Jabari' },
+        { url: 'assets/avatars/europe-f.jpg', label: 'Clara' },
+        { url: 'assets/avatars/europe-m.jpg', label: 'Theo' },
+        { url: 'assets/avatars/europe-f-blonde.jpg', label: 'Freya' },
+        { url: 'assets/avatars/europe-m-curly.jpg', label: 'Liam' },
+        { url: 'assets/avatars/namerica-f.jpg', label: 'Maya' },
+        { url: 'assets/avatars/namerica-m.jpg', label: 'Noah' },
+        { url: 'assets/avatars/samerica-f.jpg', label: 'Sofia' },
+        { url: 'assets/avatars/samerica-m.jpg', label: 'Mateo' },
+        { url: 'assets/avatars/americas-f-curls.jpg', label: 'Camila' },
+        { url: 'assets/avatars/americas-m-cap.jpg', label: 'Leo' },
+        { url: 'assets/avatars/oceania-f.jpg', label: 'Isla' },
+        { url: 'assets/avatars/oceania-m.jpg', label: 'Kai' }
       ];
 
       function renderContinentalAvatars() {
