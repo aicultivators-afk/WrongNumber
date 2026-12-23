@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WrongNumber — Random Text Chat with Strangers</title>
   <meta name="theme-color" content="#000000" />
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxsc14iwl7");
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23f7f128'/%3E%3Cpath d='M13 21h8l4.2 17.5L30.5 21h6l5.3 17.5L46 21h6.5l-7 25h-7.2L33.5 30.2 28.7 46h-7.2L13 21z' fill='%23111111'/%3E%3Ccircle cx='50.5' cy='43.5' r='5.5' fill='%23e41df2'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23f7f128'/%3E%3Cpath d='M13 21h8l4.2 17.5L30.5 21h6l5.3 17.5L46 21h6.5l-7 25h-7.2L33.5 30.2 28.7 46h-7.2L13 21z' fill='%23111111'/%3E%3Ccircle cx='50.5' cy='43.5' r='5.5' fill='%23e41df2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1030,7 +1038,7 @@
         </div>
 
         <!-- Messages Container -->
-        <div id="messagesList" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-5 pb-24 space-y-2.5 w-full max-w-4xl mx-auto"></div>
+        <div id="messagesList" data-clarity-mask="true" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-5 pb-24 space-y-2.5 w-full max-w-4xl mx-auto"></div>
 
         <!-- Reconnecting Banner -->
         <div id="reconnectingBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-[80px] px-4 py-2.5 rounded-full bg-[#f7f128]/25 dark:bg-[#f7f128]/12 border border-[#111111]/15 dark:border-[#f7f128]/45 flex items-center justify-between gap-3 shrink-0 shadow-xs">
@@ -1435,7 +1443,7 @@
   </div>
 
   <!-- Image Lightbox Modal (View Once) -->
-  <div id="imageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 select-none">
+  <div id="imageModal" data-clarity-mask="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 select-none">
     <div class="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-[#f7f128]/50 text-[11px] font-bold text-[#f7f128]">
       <span class="w-4 h-4 rounded-full bg-[#f7f128] text-[#111111] inline-flex items-center justify-center text-[10px] font-black leading-none">1</span>
       <span>View once · Closes permanently</span>
