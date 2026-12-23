@@ -4,7 +4,7 @@ A sleek, minimalist, dark-mode random stranger text chat web app (**WrongNumber*
 
 ## Included Files
 
-- `index.html` — Complete web app (Instant Match, Live Multi-Tab, Live Global Firebase mode, Bio pages, Live Translator with Bangla + 13 languages, Image & Voice messages, Voice Typing, 2-Player Mini-Games, Chat Logs, Privacy & Terms)
+- `index.html` — Complete web app (Instant Match, Live Local by country, Live Global mode, Bio pages, Live Translator with Bangla + 13 languages, Image & Voice messages, Voice Typing, 2-Player Mini-Games, Chat Logs, Privacy & Terms)
 - `database.rules.json` — Ready-to-paste Firebase Realtime Database security rules (requires Anonymous Auth, enforces 500-char message limit & game sync)
 - `README.md` — Deployment and security setup guide
 

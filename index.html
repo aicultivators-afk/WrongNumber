@@ -422,7 +422,27 @@
             <span class="mc-mono text-[10.5px] font-semibold uppercase text-black/50 dark:text-white/50">Matchmaking Mode</span>
           </div>
           <div class="space-y-1.5">
-            <button data-mode="instant" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border-2 text-left transition-all border-[#111111] dark:border-white bg-black/[0.03] dark:bg-white/[0.06] text-[#111111] dark:text-white">
+            <button data-mode="firebase" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border-2 text-left transition-all border-[#111111] dark:border-white bg-black/[0.03] dark:bg-white/[0.06] text-[#111111] dark:text-white">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-[#111111] dark:bg-white shrink-0"></span>
+                <div class="truncate">
+                  <div class="text-[12.5px] font-bold">Global</div>
+                  <div id="firebaseModeSub" class="text-[11px] text-black/50 dark:text-white/50 truncate">Anyone worldwide</div>
+                </div>
+              </div>
+              <i data-lucide="globe" class="w-3.5 h-3.5 text-[#111111] dark:text-[#f7f128] shrink-0"></i>
+            </button>
+            <button data-mode="local" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-[#f7f128] ring-1 ring-black/15 shrink-0"></span>
+                <div class="truncate">
+                  <div class="text-[12.5px] font-bold">Local</div>
+                  <div id="localModeSub" class="text-[11px] text-black/50 dark:text-white/50 truncate">Match in your country</div>
+                </div>
+              </div>
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
+            </button>
+            <button data-mode="instant" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-[#e41df2] shrink-0"></span>
                 <div class="truncate">
@@ -430,27 +450,7 @@
                   <div class="text-[11px] text-black/50 dark:text-white/50 truncate">Simulated strangers</div>
                 </div>
               </div>
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-[#111111] dark:text-[#f7f128] shrink-0"></i>
-            </button>
-            <button data-mode="tabs" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-[#f7f128] ring-1 ring-black/15 shrink-0"></span>
-                <div class="truncate">
-                  <div class="text-[12.5px] font-bold">Live Multi-Tab</div>
-                  <div class="text-[11px] text-black/50 dark:text-white/50 truncate">2 open browser tabs</div>
-                </div>
-              </div>
-              <i data-lucide="radio" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
-            </button>
-            <button data-mode="firebase" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-[#111111] dark:bg-white shrink-0"></span>
-                <div class="truncate">
-                  <div class="text-[12.5px] font-bold">Live Global</div>
-                  <div id="firebaseModeSub" class="text-[11px] text-black/50 dark:text-white/50 truncate">Live global chat</div>
-                </div>
-              </div>
-              <i data-lucide="globe" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
             </button>
           </div>
         </div>
@@ -1529,14 +1529,12 @@
         messages: [],
         friends: [],
         activeFriendChatId: null,
-        // Multi-tab BroadcastChannel
-        tabId: 'tab_' + Math.random().toString(36).slice(2, 10),
-        channel: null,
-        peerTabId: null,
+        tabId: 'usr_' + Math.random().toString(36).slice(2, 10),
         fbDb: null,
         fbReady: false,
         fbRoomId: null,
         fbQueueRef: null,
+        fbMatchRef: null,
         fbMsgRef: null,
         fbRoomRef: null,
         fbGameRef: null,
@@ -1550,6 +1548,8 @@
       let replyTimer = null;
       let typingTimer = null;
       let skipResetTimer = null;
+      let tttBotTimer = null;
+      let rpsBotTimer = null;
       let audioCtx = null;
 
       // ---------- Safe Storage ----------
@@ -1558,6 +1558,11 @@
           const raw = localStorage.getItem('chitchat_prefs_v1');
           if (!raw) return;
           const saved = JSON.parse(raw);
+          if (saved.mode && (saved.mode === 'firebase' || saved.mode === 'local' || saved.mode === 'instant')) {
+            state.mode = saved.mode;
+          } else {
+            state.mode = 'firebase';
+          }
           if (saved.nickname) state.nickname = saved.nickname;
           if (saved.country) state.country = saved.country;
           if (typeof saved.bio === 'string') state.bio = saved.bio;
@@ -1581,6 +1586,7 @@
       function savePrefs() {
         try {
           localStorage.setItem('chitchat_prefs_v1', JSON.stringify({
+            mode: state.mode,
             nickname: state.nickname,
             country: state.country,
             bio: state.bio,
@@ -1746,6 +1752,7 @@
         closePrivacyModalBtn: $('closePrivacyModalBtn'),
         acceptPrivacyBtn: $('acceptPrivacyBtn'),
         firebaseModeSub: $('firebaseModeSub'),
+        localModeSub: $('localModeSub'),
         gameDrawer: $('gameDrawer'),
         tabTttBtn: $('tabTttBtn'),
         tabRpsBtn: $('tabRpsBtn'),
@@ -2014,7 +2021,7 @@
               </div>
               <div class="min-w-0 flex items-center gap-1.5">
                 <span class="font-bold text-[13px] truncate text-[#111111] dark:text-white">${escapeHtml(state.stranger.name)}</span>
-                <span class="mc-mono hidden sm:inline text-[10px] uppercase text-black/50 dark:text-white/50 truncate">· ${state.connected ? (state.mode === 'tabs' ? 'Live Peer' : escapeHtml(state.stranger.country)) : 'Offline'}</span>
+                <span class="mc-mono hidden sm:inline text-[10px] uppercase text-black/50 dark:text-white/50 truncate">· ${state.connected ? escapeHtml(state.stranger.country || 'Online') : 'Offline'}</span>
                 ${sharedHtml}
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
               </div>
@@ -2067,10 +2074,114 @@
         }
       }
 
-      // ---------- Firebase Live Global Matchmaking ----------
+      // ---------- Mode & Country Helpers ----------
+      function isLiveMode(mode = state.mode) {
+        return mode === 'firebase' || mode === 'local';
+      }
+
+      const TZ_COUNTRY_MAP = {
+        'Asia/Dhaka': 'Bangladesh',
+        'Asia/Kolkata': 'India',
+        'Asia/Calcutta': 'India',
+        'Asia/Karachi': 'Pakistan',
+        'Asia/Dubai': 'United Arab Emirates',
+        'Asia/Tokyo': 'Japan',
+        'Asia/Seoul': 'South Korea',
+        'Asia/Singapore': 'Singapore',
+        'Asia/Bangkok': 'Thailand',
+        'Asia/Manila': 'Philippines',
+        'Asia/Jakarta': 'Indonesia',
+        'Asia/Kuala_Lumpur': 'Malaysia',
+        'Asia/Shanghai': 'China',
+        'Europe/London': 'United Kingdom',
+        'Europe/Paris': 'France',
+        'Europe/Berlin': 'Germany',
+        'Europe/Amsterdam': 'Netherlands',
+        'Europe/Madrid': 'Spain',
+        'Europe/Rome': 'Italy',
+        'Europe/Istanbul': 'Turkey',
+        'America/New_York': 'United States',
+        'America/Chicago': 'United States',
+        'America/Denver': 'United States',
+        'America/Los_Angeles': 'United States',
+        'America/Phoenix': 'United States',
+        'America/Anchorage': 'United States',
+        'Pacific/Honolulu': 'United States',
+        'America/Toronto': 'Canada',
+        'America/Vancouver': 'Canada',
+        'America/Sao_Paulo': 'Brazil',
+        'America/Mexico_City': 'Mexico',
+        'Australia/Sydney': 'Australia',
+        'Australia/Melbourne': 'Australia'
+      };
+
+      function getDetectedCountry() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          return TZ_COUNTRY_MAP[tz] || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function getUserCountry() {
+        const saved = (state.country || '').trim();
+        if (saved && saved.toLowerCase() !== 'global') return saved;
+        return getDetectedCountry() || 'Global';
+      }
+
+      function getLocalTargetCountry() {
+        if (state.regionFilter && state.regionFilter !== 'all') return state.regionFilter;
+        return getUserCountry();
+      }
+
+      function ensureCountryOption(selectEl, country) {
+        if (!selectEl || !country || country.toLowerCase() === 'global' || country === 'all') return;
+        const exists = Array.from(selectEl.options).some(o => o.value.toLowerCase() === country.toLowerCase());
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = country;
+          opt.textContent = country;
+          selectEl.appendChild(opt);
+        }
+      }
+
+      function syncCountryDropdowns() {
+        const userCountry = getUserCountry();
+        const rulesSel = $('rulesRegionSelect');
+        [els.regionFilterSelect, rulesSel].forEach(sel => {
+          if (!sel) return;
+          ensureCountryOption(sel, userCountry);
+          ensureCountryOption(sel, state.regionFilter);
+          sel.value = state.regionFilter || 'all';
+        });
+        syncModeUI();
+      }
+
+      function syncModeUI() {
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const act = b.dataset.mode === state.mode;
+          b.classList.toggle('border-2', act);
+          b.classList.toggle('border-[#111111]', act);
+          b.classList.toggle('dark:border-white', act);
+          b.classList.toggle('bg-black/[0.03]', act);
+          b.classList.toggle('dark:bg-white/[0.06]', act);
+          b.classList.toggle('border-black/10', !act);
+          b.classList.toggle('dark:border-dc-border', !act);
+          b.classList.toggle('dark:text-slate-300', !act);
+        });
+        if (els.localModeSub) {
+          const target = getLocalTargetCountry();
+          els.localModeSub.textContent = (target && target.toLowerCase() !== 'global')
+            ? `Country: ${target}`
+            : 'Choose a country';
+        }
+      }
+
+      // ---------- Firebase Live Global & Local Matchmaking ----------
       function setupFirebase() {
         if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL || typeof firebase === 'undefined') {
-          if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Paste config to enable';
+          if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Unavailable right now';
           return;
         }
         try {
@@ -2080,14 +2191,14 @@
             firebase.auth().signInAnonymously().then((cred) => {
               if (cred && cred.user && cred.user.uid) state.tabId = cred.user.uid;
               state.fbReady = true;
-              if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Ready · Real global chat';
+              if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Anyone worldwide';
             }).catch(() => {
               state.fbReady = true;
-              if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Ready · Enable Anon Auth';
+              if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Enable Anon Auth';
             });
           } else {
             state.fbReady = true;
-            if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Ready · Real global chat';
+            if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Anyone worldwide';
           }
         } catch (_) {
           state.fbReady = false;
@@ -2097,6 +2208,7 @@
       function cleanupFirebaseRefs() {
         try {
           if (state.fbQueueRef) { state.fbQueueRef.off(); state.fbQueueRef.remove(); state.fbQueueRef = null; }
+          if (state.fbMatchRef) { state.fbMatchRef.off(); state.fbMatchRef.remove(); state.fbMatchRef = null; }
           if (state.fbMsgRef) { state.fbMsgRef.off(); state.fbMsgRef = null; }
           if (state.fbRoomRef) { state.fbRoomRef.off(); state.fbRoomRef = null; }
           if (state.fbGameRef) { state.fbGameRef.off(); state.fbGameRef = null; }
@@ -2106,43 +2218,97 @@
 
       function startFirebaseMatching() {
         if (!state.fbReady || !state.fbDb) {
-          showToast('Paste your Firebase config in index.html first!');
-          setView('deploy');
+          showToast('Live chat is unavailable right now. Please try again shortly.');
+          setView('lobby');
           return;
         }
+        const myMode = state.mode === 'local' ? 'local' : 'firebase';
+        const myCountry = getUserCountry();
+        const targetCountry = myMode === 'local' ? getLocalTargetCountry() : 'all';
+        const norm = (s) => (s || '').trim().toLowerCase();
+        const myCountryN = norm(myCountry);
+        const myTargetN = norm(targetCountry);
+
+        if (myMode === 'local' && (!myTargetN || myTargetN === 'all' || myTargetN === 'global')) {
+          showToast('Pick a country in Match Region or set your location in Profile for Local mode.');
+          setView('rules');
+          return;
+        }
+
         cleanupFirebaseRefs();
-        els.searchingTitle.textContent = 'Searching global queue...';
-        els.searchingSubtitle.textContent = 'Finding someone online right now...';
+        els.widenSearchBtn.classList.toggle('hidden', myMode !== 'local');
+        if (myMode === 'local') {
+          els.searchingTitle.textContent = `Searching in ${targetCountry}...`;
+          els.searchingSubtitle.textContent = `Finding someone connected in ${targetCountry}.`;
+        } else {
+          els.searchingTitle.textContent = 'Searching global queue...';
+          els.searchingSubtitle.textContent = 'Connecting you with anyone online worldwide.';
+        }
 
         const queueListRef = state.fbDb.ref('queue');
         queueListRef.once('value').then((snap) => {
           if (state.view !== 'searching') return;
           const entries = snap.val() || {};
-          const allCandidates = Object.entries(entries).filter(([k, v]) => v && v.uid !== state.tabId);
-          const regionalCandidates = (state.regionFilter && state.regionFilter !== 'all')
-            ? allCandidates.filter(([k, v]) => (v.country || '').toLowerCase() === state.regionFilter.toLowerCase())
-            : [];
-          let candidates = regionalCandidates.length > 0 ? regionalCandidates : allCandidates;
+          const now = Date.now();
+          const allCandidates = Object.entries(entries).filter(([, v]) => {
+            if (!v || v.uid === state.tabId) return false;
+            if (v.ts && now - v.ts > 300000) return false;
+            return true;
+          });
+
+          let candidates = allCandidates.filter(([, v]) => {
+            const candCountryN = norm(v.country);
+            const candMode = v.matchMode === 'local' ? 'local' : 'firebase';
+            const candTargetN = norm(v.targetCountry || (candMode === 'local' ? v.country : 'all'));
+            const iAcceptCand = (myMode === 'firebase') || (candCountryN === myTargetN);
+            const candAcceptsMe = (candMode === 'firebase') || (myCountryN === candTargetN && myCountryN !== '' && myCountryN !== 'global');
+            return iAcceptCand && candAcceptsMe;
+          });
+
           if (state.isPro && state.genderFilter && state.genderFilter !== 'all') {
-            const gCand = candidates.filter(([k, v]) => v.gender === state.genderFilter);
+            const gCand = candidates.filter(([, v]) => v.gender === state.genderFilter);
             if (gCand.length > 0) candidates = gCand;
           }
+
+          if (state.matchByInterests && state.interests.length > 0 && candidates.length > 1) {
+            const tagged = candidates.filter(([, v]) =>
+              Array.isArray(v.interests) && v.interests.some(t => state.interests.includes(t))
+            );
+            if (tagged.length > 0) candidates = tagged;
+          }
+
           if (candidates.length > 0) {
             const [peerKey, peerVal] = candidates[0];
             const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
             state.fbDb.ref('queue/' + peerKey).remove();
             state.fbDb.ref('matches/' + peerVal.uid).set({
               roomId,
               peerName: state.nickname,
-              peerColor: state.avatarColor
+              peerColor: state.avatarColor,
+              peerCountry: myCountry,
+              peerBio: state.bio,
+              peerTags: state.interests,
+              shared
             });
-            joinFirebaseRoom(roomId, peerVal.name || 'Stranger', peerVal.color || '#23a55a', true);
+            joinFirebaseRoom(
+              roomId,
+              peerVal.name || 'Stranger',
+              peerVal.color || '#23a55a',
+              true,
+              peerVal.country || 'Global',
+              peerVal.bio || '',
+              Array.isArray(peerVal.interests) ? peerVal.interests : [],
+              shared
+            );
           } else {
             state.fbQueueRef = queueListRef.push({
               uid: state.tabId,
               name: state.nickname,
               color: state.avatarColor,
-              country: state.country,
+              country: myCountry,
+              matchMode: myMode,
+              targetCountry: myMode === 'local' ? targetCountry : 'all',
               gender: state.gender,
               bio: state.bio,
               interests: state.interests,
@@ -2150,29 +2316,44 @@
             });
             state.fbQueueRef.onDisconnect().remove();
             const matchRef = state.fbDb.ref('matches/' + state.tabId);
+            state.fbMatchRef = matchRef;
             matchRef.onDisconnect().remove();
             matchRef.on('value', (mSnap) => {
               const m = mSnap.val();
               if (m && m.roomId && state.view === 'searching') {
                 matchRef.off();
                 matchRef.remove();
-                if (state.fbQueueRef) { state.fbQueueRef.remove(); state.fbQueueRef = null; }
-                joinFirebaseRoom(m.roomId, m.peerName || 'Stranger', m.peerColor || '#23a55a', false);
+                state.fbMatchRef = null;
+                if (state.fbQueueRef) { state.fbQueueRef.off(); state.fbQueueRef.remove(); state.fbQueueRef = null; }
+                joinFirebaseRoom(
+                  m.roomId,
+                  m.peerName || 'Stranger',
+                  m.peerColor || '#23a55a',
+                  false,
+                  m.peerCountry || 'Global',
+                  m.peerBio || '',
+                  Array.isArray(m.peerTags) ? m.peerTags : [],
+                  Array.isArray(m.shared) ? m.shared : []
+                );
               }
             });
           }
         }).catch(() => {
-          showToast('Firebase connection error. Check databaseURL & rules.');
+          showToast('Connection error. Please try again.');
           setView('lobby');
         });
       }
 
-      function joinFirebaseRoom(roomId, peerName, peerColor, isHost) {
+      function joinFirebaseRoom(roomId, peerName, peerColor, isHost, peerCountry, peerBio, peerTags, sharedTags) {
         state.fbRoomId = roomId;
         state.ttt = { board: Array(9).fill(''), mySymbol: isHost ? 'X' : 'O', turn: 'X', winner: null };
-        state.rps = { myMove: null, theirMove: null, myScore: 0, theirScore: 0 };
-        connectToStranger({ name: peerName, color: peerColor, country: 'Global' }, []);
+        state.rps = { myMove: null, theirMove: null, scoreMe: 0, scoreThem: 0 };
+        connectToStranger(
+          { name: peerName, color: peerColor, country: peerCountry || 'Global', bio: peerBio || 'No bio added yet.', tags: peerTags || [] },
+          sharedTags || []
+        );
         renderTttBoard();
+        renderRpsUI();
         state.fbRoomRef = state.fbDb.ref('rooms/' + roomId + '/closed');
         state.fbRoomRef.on('value', (snap) => {
           if (snap.val() === true && state.connected) {
@@ -2195,68 +2376,19 @@
         });
       }
 
-      // ---------- Multi-Tab BroadcastChannel ----------
-      function setupBroadcastChannel() {
-        if (typeof BroadcastChannel === 'undefined') return;
-        try {
-          state.channel = new BroadcastChannel('chitchat_live_tabs_v1');
-          state.channel.onmessage = (ev) => {
-            const data = ev.data || {};
-            if (data.from === state.tabId) return;
-
-            if (data.type === 'SEEK' && state.mode === 'tabs' && state.view === 'searching') {
-              // Accept peer
-              state.peerTabId = data.from;
-              state.ttt.mySymbol = 'X';
-              const shared = state.interests.filter(t => (data.interests || []).includes(t));
-              state.channel.postMessage({
-                type: 'MATCH',
-                from: state.tabId,
-                to: data.from,
-                name: state.nickname,
-                color: state.avatarColor,
-                country: state.country,
-                bio: state.bio,
-                shared
-              });
-              connectToStranger({ name: data.name || 'Stranger', color: data.color || '#23a55a', country: data.country || 'Live Tab', bio: data.bio || 'No bio added yet.', tags: data.interests || [] }, shared);
-            } else if (data.type === 'MATCH' && data.to === state.tabId && state.view === 'searching') {
-              state.peerTabId = data.from;
-              state.ttt.mySymbol = 'O';
-              connectToStranger({ name: data.name || 'Stranger', color: data.color || '#23a55a', country: data.country || 'Live Tab', bio: data.bio || 'No bio added yet.', tags: data.interests || [] }, data.shared || []);
-            } else if (data.type === 'MSG' && data.to === state.tabId && state.connected) {
-              appendMessage('stranger', data.text);
-              playTone('msg');
-            } else if (data.type === 'TYPING' && data.to === state.tabId && state.connected) {
-              showTyping(true);
-              clearTimeout(typingTimer);
-              typingTimer = setTimeout(() => showTyping(false), 1800);
-            } else if (data.type === 'MEDIA' && data.to === state.tabId && state.connected) {
-              appendMessage('stranger', '', data.media);
-              playTone('msg');
-            } else if (data.type === 'GAME' && data.to === state.tabId && state.connected) {
-              handleIncomingGameEvent(data.payload);
-            } else if (data.type === 'LEAVE' && data.to === state.tabId && state.connected) {
-              endSession('Stranger has disconnected.');
-            }
-          };
-        } catch (_) {}
-      }
-
       // ---------- Matchmaking ----------
       function clearTimers() {
         clearTimeout(searchTimer);
         clearTimeout(replyTimer);
         clearTimeout(typingTimer);
         clearTimeout(skipResetTimer);
+        clearTimeout(tttBotTimer);
+        clearTimeout(rpsBotTimer);
       }
 
       function startMatching() {
         clearTimers();
-        if (state.connected && state.mode === 'tabs' && state.channel && state.peerTabId) {
-          state.channel.postMessage({ type: 'LEAVE', from: state.tabId, to: state.peerTabId });
-        }
-        if (state.mode === 'firebase' && state.fbDb && state.fbRoomId) {
+        if (isLiveMode() && state.fbDb && state.fbRoomId) {
           state.fbDb.ref('rooms/' + state.fbRoomId + '/closed').set(true);
           cleanupFirebaseRefs();
         }
@@ -2275,28 +2407,12 @@
           savePrefs();
         }
         state.connected = false;
-        state.peerTabId = null;
         state.activeFriendChatId = null;
         state.skipArmed = false;
         setView('searching');
 
-        if (state.mode === 'firebase') {
+        if (isLiveMode()) {
           startFirebaseMatching();
-          return;
-        }
-
-        if (state.mode === 'tabs') {
-          els.searchingTitle.textContent = 'Waiting for another browser tab...';
-          els.searchingSubtitle.textContent = 'Open this page in a second tab, switch to Live Multi-Tab mode, and click Start Text Chat to chat live!';
-          if (state.channel) {
-            state.channel.postMessage({
-              type: 'SEEK',
-              from: state.tabId,
-              name: state.nickname,
-              color: state.avatarColor,
-              interests: state.interests
-            });
-          }
           return;
         }
 
@@ -2361,6 +2477,7 @@
         resetTttGame(false);
         state.rps = { myMove: null, theirMove: null, scoreMe: 0, scoreThem: 0 };
         els.rpsResultText.textContent = 'Pick your move!';
+        renderRpsUI();
         state.skipArmed = false;
         updateSkipButton();
 
@@ -2395,8 +2512,9 @@
 
       function endSession(reasonText) {
         clearTimers();
-        if (state.connected && state.mode === 'tabs' && state.channel && state.peerTabId) {
-          state.channel.postMessage({ type: 'LEAVE', from: state.tabId, to: state.peerTabId });
+        if (isLiveMode() && state.fbDb && state.fbRoomId) {
+          state.fbDb.ref('rooms/' + state.fbRoomId + '/closed').set(true);
+          cleanupFirebaseRefs();
         }
         state.connected = false;
         state.skipArmed = false;
@@ -2624,11 +2742,7 @@
         if (!state.connected || !media) return;
         appendMessage('me', '', media);
 
-        if (state.mode === 'tabs' && state.channel && state.peerTabId) {
-          state.channel.postMessage({ type: 'MEDIA', from: state.tabId, to: state.peerTabId, media });
-          return;
-        }
-        if (state.mode === 'firebase' && state.fbMsgRef) {
+        if (isLiveMode() && state.fbMsgRef) {
           state.fbMsgRef.push({ from: state.tabId, text: '', media, ts: Date.now() }).catch(() => {
             showToast(`Could not send ${media.type}. Update Firebase rules to allow media.`);
           });
@@ -2787,13 +2901,10 @@
         els.messageInput.value = '';
         els.emojiPopover.classList.add('hidden');
 
-        if (state.mode === 'tabs' && state.channel && state.peerTabId) {
-          state.channel.postMessage({ type: 'MSG', from: state.tabId, to: state.peerTabId, text: clean });
-          return;
-        }
-
-        if (state.mode === 'firebase' && state.fbMsgRef) {
-          state.fbMsgRef.push({ from: state.tabId, text: clean, ts: Date.now() });
+        if (isLiveMode() && state.fbMsgRef) {
+          state.fbMsgRef.push({ from: state.tabId, text: clean, ts: Date.now() }).catch(() => {
+            showToast('Could not send message. Please check your connection.');
+          });
           return;
         }
 
@@ -3037,16 +3148,10 @@
         state.activeGame = game;
         els.tttPanel.classList.toggle('hidden', game !== 'ttt');
         els.rpsPanel.classList.toggle('hidden', game !== 'rps');
-        els.tabTttBtn.classList.toggle('bg-white', game === 'ttt');
-        els.tabTttBtn.classList.toggle('dark:bg-dc-surface', game === 'ttt');
-        els.tabTttBtn.classList.toggle('text-slate-900', game === 'ttt');
-        els.tabTttBtn.classList.toggle('dark:text-white', game === 'ttt');
-        els.tabTttBtn.classList.toggle('text-slate-500', game !== 'ttt');
-        els.tabRpsBtn.classList.toggle('bg-white', game === 'rps');
-        els.tabRpsBtn.classList.toggle('dark:bg-dc-surface', game === 'rps');
-        els.tabRpsBtn.classList.toggle('text-slate-900', game === 'rps');
-        els.tabRpsBtn.classList.toggle('dark:text-white', game === 'rps');
-        els.tabRpsBtn.classList.toggle('text-slate-500', game !== 'rps');
+        const activeCls = 'game-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-dc-surface text-[#111111] dark:text-white shadow-xs transition-colors';
+        const idleCls = 'game-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-black/55 dark:text-white/55 transition-colors';
+        els.tabTttBtn.className = game === 'ttt' ? activeCls : idleCls;
+        els.tabRpsBtn.className = game === 'rps' ? activeCls : idleCls;
       }
 
       function checkTttWinner(board) {
@@ -3057,9 +3162,7 @@
       }
 
       function sendGameEvent(payload) {
-        if (state.mode === 'tabs' && state.channel && state.peerTabId) {
-          state.channel.postMessage({ type: 'GAME', from: state.tabId, to: state.peerTabId, payload });
-        } else if (state.mode === 'firebase' && state.fbGameRef) {
+        if (isLiveMode() && state.fbGameRef) {
           state.fbGameRef.push({ from: state.tabId, payload, ts: Date.now() }).catch(() => {
             showToast('Could not sync game move.');
           });
@@ -3075,11 +3178,21 @@
         if (payload.game === 'ttt') {
           switchGameTab('ttt');
           if (payload.action === 'reset') {
+            clearTimeout(tttBotTimer);
             state.ttt.board = Array(9).fill('');
             state.ttt.turn = 'X';
             state.ttt.winner = null;
             renderTttBoard();
-          } else if (payload.action === 'move' && typeof payload.idx === 'number' && !state.ttt.board[payload.idx] && !state.ttt.winner) {
+          } else if (
+            payload.action === 'move' &&
+            typeof payload.idx === 'number' &&
+            payload.idx >= 0 &&
+            payload.idx < 9 &&
+            (payload.symbol === 'X' || payload.symbol === 'O') &&
+            payload.symbol === state.ttt.turn &&
+            !state.ttt.board[payload.idx] &&
+            !state.ttt.winner
+          ) {
             state.ttt.board[payload.idx] = payload.symbol;
             state.ttt.winner = checkTttWinner(state.ttt.board);
             state.ttt.turn = payload.symbol === 'X' ? 'O' : 'X';
@@ -3088,8 +3201,9 @@
           }
         } else if (payload.game === 'rps') {
           switchGameTab('rps');
-          if (payload.action === 'move') {
+          if (payload.action === 'move' && ['rock', 'paper', 'scissors'].includes(payload.move)) {
             state.rps.theirMove = payload.move;
+            renderRpsUI();
             resolveRpsIfReady();
           }
         }
@@ -3122,7 +3236,8 @@
         sendGameEvent({ game: 'ttt', action: 'move', idx, symbol: t.mySymbol });
 
         if (state.mode === 'instant' && !t.winner) {
-          setTimeout(() => {
+          clearTimeout(tttBotTimer);
+          tttBotTimer = setTimeout(() => {
             if (!state.connected || state.ttt.winner) return;
             const empty = state.ttt.board.map((v, i) => v === '' ? i : -1).filter(i => i >= 0);
             if (!empty.length) return;
@@ -3138,6 +3253,8 @@
       }
 
       function resetTttGame(broadcast) {
+        clearTimeout(tttBotTimer);
+        if (broadcast && !state.connected) return;
         state.ttt.board = Array(9).fill('');
         state.ttt.turn = 'X';
         state.ttt.winner = null;
@@ -3149,13 +3266,21 @@
         const name = state.stranger ? state.stranger.name : 'Stranger';
         els.rpsScoreMe.textContent = `You: ${state.rps.scoreMe}`;
         els.rpsScoreThem.textContent = `${name}: ${state.rps.scoreThem}`;
+        document.querySelectorAll('.rps-move-btn').forEach(btn => {
+          const picked = state.rps.myMove === btn.dataset.rps;
+          btn.classList.toggle('ring-2', picked);
+          btn.classList.toggle('ring-[#e41df2]', picked);
+        });
       }
 
       function resolveRpsIfReady() {
         const r = state.rps;
+        const name = state.stranger ? state.stranger.name : 'Stranger';
         if (!r.myMove || !r.theirMove) {
           if (r.myMove && !r.theirMove) {
             els.rpsResultText.textContent = 'Waiting for partner...';
+          } else if (!r.myMove && r.theirMove) {
+            els.rpsResultText.textContent = `${name} picked! Your turn!`;
           }
           return;
         }
@@ -3166,7 +3291,7 @@
                       (r.myMove === 'paper' && r.theirMove === 'rock') ||
                       (r.myMove === 'scissors' && r.theirMove === 'paper');
           if (win) { r.scoreMe++; outcome = 'You win! 🎉'; }
-          else { r.scoreThem++; outcome = 'Stranger wins!'; }
+          else { r.scoreThem++; outcome = `${name} wins!`; }
         }
         els.rpsResultText.textContent = `${icons[r.myMove]} vs ${icons[r.theirMove]} — ${outcome}`;
         r.myMove = null;
@@ -3178,10 +3303,12 @@
       function playRpsMove(move) {
         if (!state.connected || state.rps.myMove) return;
         state.rps.myMove = move;
+        renderRpsUI();
         els.rpsResultText.textContent = 'Waiting for partner...';
         sendGameEvent({ game: 'rps', action: 'move', move });
         if (state.mode === 'instant') {
-          setTimeout(() => {
+          clearTimeout(rpsBotTimer);
+          rpsBotTimer = setTimeout(() => {
             if (!state.connected) return;
             const choices = ['rock', 'paper', 'scissors'];
             state.rps.theirMove = choices[Math.floor(Math.random() * 3)];
@@ -3217,16 +3344,19 @@
         document.querySelectorAll('.mode-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.mode = btn.dataset.mode;
-            document.querySelectorAll('.mode-btn').forEach(b => {
-              const act = b.dataset.mode === state.mode;
-              b.classList.toggle('border-2', act);
-              b.classList.toggle('border-[#111111]', act);
-              b.classList.toggle('dark:border-white', act);
-              b.classList.toggle('bg-black/[0.03]', act);
-              b.classList.toggle('border-black/10', !act);
-              b.classList.toggle('dark:border-dc-border', !act);
-            });
-            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global mode active' : 'Live Global is unavailable right now' };
+            if (state.mode === 'firebase') {
+              state.regionFilter = 'all';
+              syncCountryDropdowns();
+            } else {
+              syncModeUI();
+            }
+            savePrefs();
+            const target = getLocalTargetCountry();
+            const modeLabels = {
+              instant: 'Instant Match mode active',
+              local: (target && target.toLowerCase() !== 'global') ? `Local mode active (${target})` : 'Local mode active — choose a country',
+              firebase: state.fbReady ? 'Global mode active — matching anyone' : 'Global mode is unavailable right now'
+            };
             showToast(modeLabels[state.mode] || 'Mode updated');
           });
         });
@@ -3308,14 +3438,17 @@
 
         els.regionFilterSelect.addEventListener('change', () => {
           state.regionFilter = els.regionFilterSelect.value;
+          if (state.mode !== 'instant') {
+            state.mode = state.regionFilter === 'all' ? 'firebase' : 'local';
+          }
+          syncCountryDropdowns();
           savePrefs();
-          showToast(state.regionFilter === 'all' ? 'Matching globally' : `Region filter: ${state.regionFilter}`);
+          showToast(state.regionFilter === 'all' ? 'Global mode — matching anyone' : `Local mode — matching in ${state.regionFilter}`);
         });
 
         els.matchInterestToggle.addEventListener('click', () => {
           state.matchByInterests = !state.matchByInterests;
           applyToggleUI(els.matchInterestToggle, state.matchByInterests);
-        els.regionFilterSelect.value = state.regionFilter;
           savePrefs();
         });
 
@@ -3340,6 +3473,14 @@
 
         els.widenSearchBtn.addEventListener('click', () => {
           clearTimers();
+          if (isLiveMode()) {
+            state.mode = 'firebase';
+            state.regionFilter = 'all';
+            syncCountryDropdowns();
+            savePrefs();
+            startMatching();
+            return;
+          }
           const chosen = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
           connectToStranger(chosen, []);
         });
@@ -3382,9 +3523,6 @@
         els.soundToggle.addEventListener('click', () => {
           state.soundEnabled = !state.soundEnabled;
           applyToggleUI(els.soundToggle, state.soundEnabled);
-        applyToggleUI(els.blockLinksToggle, state.blockLinks);
-        applyToggleUI(els.autoTranslateToggle, state.autoTranslate);
-        els.translateLangSelect.value = state.translateLang;
           savePrefs();
         });
 
@@ -3481,15 +3619,16 @@
         document.querySelectorAll('.rules-mode-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.mode = btn.dataset.rulesMode;
-            document.querySelectorAll('.mode-btn').forEach(b => {
-              const act = b.dataset.mode === state.mode;
-              b.classList.toggle('border-dc-accent', act);
-              b.classList.toggle('bg-indigo-500/10', act);
-              b.classList.toggle('border-slate-200', !act);
-              b.classList.toggle('dark:border-dc-border', !act);
-            });
+            if (state.mode === 'firebase') state.regionFilter = 'all';
+            syncCountryDropdowns();
             syncModeBtns();
-            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global mode active' : 'Live Global is unavailable right now' };
+            savePrefs();
+            const target = getLocalTargetCountry();
+            const modeLabels = {
+              instant: 'Instant Match mode active',
+              local: (target && target.toLowerCase() !== 'global') ? `Local mode active (${target})` : 'Local mode active — choose a country',
+              firebase: state.fbReady ? 'Global mode active — matching anyone' : 'Global mode is unavailable right now'
+            };
             showToast(modeLabels[state.mode] || 'Mode updated');
           });
         });
@@ -3498,8 +3637,10 @@
         // Region pills & dropdown sync
         const setRegionUI = (region) => {
           state.regionFilter = region;
-          if (els.regionFilterSelect) els.regionFilterSelect.value = region;
-          if (regionSel) regionSel.value = region;
+          if (state.mode !== 'instant') {
+            state.mode = region === 'all' ? 'firebase' : 'local';
+          }
+          syncCountryDropdowns();
           const isBd = region === 'Bangladesh';
           const isAll = region === 'all';
           if (allBtn && bdBtn) {
@@ -3601,12 +3742,6 @@
         els.messageForm.addEventListener('submit', (e) => {
           e.preventDefault();
           sendMessage(els.messageInput.value);
-        });
-
-        els.messageInput.addEventListener('input', () => {
-          if (state.connected && state.mode === 'tabs' && state.channel && state.peerTabId) {
-            state.channel.postMessage({ type: 'TYPING', from: state.tabId, to: state.peerTabId });
-          }
         });
 
         els.icebreakerBtn.addEventListener('click', () => {
@@ -3732,6 +3867,7 @@
           state.avatarColor = tempAvatarColor;
           savePrefs();
           renderProfile();
+          syncCountryDropdowns();
           closeModal(els.profileModal);
           if (state.view === 'bio' && state.bioTarget && state.bioTarget.isSelf) {
             openBioPage({
@@ -3984,11 +4120,14 @@
         applyTheme();
         applyToggleUI(els.matchInterestToggle, state.matchByInterests);
         applyToggleUI(els.soundToggle, state.soundEnabled);
+        applyToggleUI(els.blockLinksToggle, state.blockLinks);
+        applyToggleUI(els.autoTranslateToggle, state.autoTranslate);
+        els.translateLangSelect.value = state.translateLang;
+        syncCountryDropdowns();
         renderProfile();
         renderInterests();
         updateFriendsBadge();
         setupFirebase();
-        setupBroadcastChannel();
         bindEvents();
         setView('lobby');
         lucide.createIcons();
