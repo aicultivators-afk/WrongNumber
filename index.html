@@ -447,7 +447,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#111111] dark:bg-white shrink-0"></span>
                 <div class="truncate">
                   <div class="text-[12.5px] font-bold">Live Global</div>
-                  <div id="firebaseModeSub" class="text-[11px] text-black/50 dark:text-white/50 truncate">Real Firebase chat</div>
+                  <div id="firebaseModeSub" class="text-[11px] text-black/50 dark:text-white/50 truncate">Live global chat</div>
                 </div>
               </div>
               <i data-lucide="globe" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
@@ -820,7 +820,7 @@
                 </div>
                 <div>
                   <div class="text-[14.5px] font-bold leading-tight">Live Global</div>
-                  <div class="mode-sub text-[12px] text-black/55 dark:text-white/55 mt-0.5 leading-snug">Real Firebase chat</div>
+                  <div class="mode-sub text-[12px] text-black/55 dark:text-white/55 mt-0.5 leading-snug">Live global chat</div>
                 </div>
               </button>
             </div>
@@ -2177,7 +2177,7 @@
         }
         cleanupFirebaseRefs();
         els.searchingTitle.textContent = 'Searching global queue...';
-        els.searchingSubtitle.textContent = 'Connecting via Firebase Realtime Database.';
+        els.searchingSubtitle.textContent = 'Finding someone online right now...';
 
         const queueListRef = state.fbDb.ref('queue');
         queueListRef.once('value').then((snap) => {
@@ -3291,7 +3291,7 @@
               b.classList.toggle('border-black/10', !act);
               b.classList.toggle('dark:border-dc-border', !act);
             });
-            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global (Firebase) active' : 'Add Firebase config in index.html to go live' };
+            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global mode active' : 'Live Global is unavailable right now' };
             showToast(modeLabels[state.mode] || 'Mode updated');
           });
         });
@@ -3554,7 +3554,7 @@
               b.classList.toggle('dark:border-dc-border', !act);
             });
             syncModeBtns();
-            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global (Firebase) active' : 'Add Firebase config in index.html to go live' };
+            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global mode active' : 'Live Global is unavailable right now' };
             showToast(modeLabels[state.mode] || 'Mode updated');
           });
         });
