@@ -915,24 +915,24 @@
         </div>
       </section>
 
-      <!-- VIEW 2: SEARCHING / MATCHING -->
-      <section id="searchingView" class="hidden flex-1 flex-col items-center justify-center p-6 text-center">
-        <div class="relative w-24 h-24 flex items-center justify-center mb-6">
-          <div class="absolute inset-0 rounded-full border-2 border-dc-accent pulse-ring"></div>
-          <div class="absolute inset-0 rounded-full border-2 border-indigo-400 pulse-ring-delay"></div>
-          <div class="w-16 h-16 rounded-2xl bg-dc-accent flex items-center justify-center shadow-lg shadow-indigo-500/30">
-            <i data-lucide="search" class="w-7 h-7 text-white"></i>
+      <!-- VIEW 2: SEARCHING / MATCHING (WrongNumber Branded) -->
+      <section id="searchingView" class="hidden wn-dots-bg mc-body flex-1 flex-col items-center justify-center p-6 text-center">
+        <div class="relative w-28 h-28 flex items-center justify-center mb-7">
+          <div class="absolute inset-0 rounded-full border-2 border-[#f7f128] pulse-ring"></div>
+          <div class="absolute inset-0 rounded-full border-2 border-[#e41df2] pulse-ring-delay"></div>
+          <div class="w-[72px] h-[72px] rounded-3xl bg-[#111111] dark:bg-white flex items-center justify-center shadow-xl shadow-black/15">
+            <i data-lucide="search" class="w-8 h-8 text-[#f7f128] dark:text-[#111111]"></i>
           </div>
         </div>
-        <h2 id="searchingTitle" class="text-xl font-bold mb-2">Looking for a stranger...</h2>
-        <p id="searchingSubtitle" class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
+        <h2 id="searchingTitle" class="mc-display text-[1.75rem] sm:text-[2.15rem] text-[#111111] dark:text-white mb-2">Looking for a stranger...</h2>
+        <p id="searchingSubtitle" class="mc-mono text-[11.5px] uppercase text-black/55 dark:text-white/60 max-w-sm mb-7 leading-relaxed">
           Matching you with someone online right now.
         </p>
-        <div class="flex items-center gap-2.5">
-          <button id="widenSearchBtn" type="button" class="hidden px-4 py-2.5 rounded-full bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 dark:text-sky-300 text-sm font-semibold transition-colors">
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="widenSearchBtn" type="button" class="hidden mc-mono px-5 min-h-[44px] py-2.5 rounded-full bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[11px] font-bold uppercase transition-colors shadow-sm">
             Widen to global pool
           </button>
-          <button id="cancelSearchBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-dc-surface hover:bg-slate-300 dark:hover:bg-dc-input text-sm font-semibold transition-colors">
+          <button id="cancelSearchBtn" type="button" class="mc-mono px-6 min-h-[44px] py-2.5 rounded-full bg-white dark:bg-dc-surface border border-black/12 dark:border-dc-border hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] text-[#111111] dark:text-white text-[11px] font-bold uppercase transition-colors shadow-xs">
             Cancel
           </button>
         </div>
@@ -2117,15 +2117,18 @@
             bio: 'User Profile & Bio',
             history: 'Recent Chat Logs'
           };
-          els.headerTitleArea.innerHTML = `<span class="font-semibold text-[15px] tracking-tight truncate">${titles[state.view] || 'WrongNumber'}</span>`;
-          els.headerActions.innerHTML = `
-            <button id="headerQuickStartBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors shadow-sm">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Start Chatting</span>
-            </button>
-          `;
+          els.headerTitleArea.innerHTML = `<span class="mc-display text-[15px] tracking-[-0.02em] text-[#111111] dark:text-white truncate">${titles[state.view] || 'WrongNumber'}</span>`;
+          if (state.view === 'searching') {
+            els.headerActions.innerHTML = '';
+          } else {
+            els.headerActions.innerHTML = `
+              <button id="headerQuickStartBtn" type="button" class="mc-mono inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#e41df2] hover:bg-[#f7f128] hover:text-[#111111] text-white text-[10.5px] uppercase font-bold transition-colors shadow-sm">
+                <span>Start Chatting</span>
+              </button>
+            `;
+            $('headerQuickStartBtn').addEventListener('click', () => setView('rules'));
+          }
           lucide.createIcons();
-          $('headerQuickStartBtn').addEventListener('click', () => setView('rules'));
         }
       }
 
