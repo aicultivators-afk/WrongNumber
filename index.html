@@ -1340,6 +1340,13 @@
           </div>
         </div>
         <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Choose a Continental Avatar</span>
+            <span class="text-[10px] text-slate-400">6 continents</span>
+          </div>
+          <div id="continentalAvatarGrid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+        <div>
           <label for="nicknameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
           <input id="nicknameInput" type="text" maxlength="20" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent" />
         </div>
@@ -1945,6 +1952,7 @@
         bioText: $('bioText'),
         bioTags: $('bioTags'),
         avatarColorSwatches: $('avatarColorSwatches'),
+        continentalAvatarGrid: $('continentalAvatarGrid'),
         profileAvatarPreview: $('profileAvatarPreview'),
         uploadAvatarBtn: $('uploadAvatarBtn'),
         removeAvatarBtn: $('removeAvatarBtn'),
@@ -2053,7 +2061,9 @@
       }
 
       function isSafeAvatarUrl(url) {
-        return typeof url === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(url) && url.length <= 65000;
+        if (typeof url !== 'string' || url.length > 65000) return false;
+        return /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(url)
+          || /^assets\/avatars\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(url);
       }
 
       function getAvatarInnerHtml(name, avatarUrl) {
@@ -3991,6 +4001,7 @@
         if (els.removeAvatarBtn) {
           els.removeAvatarBtn.classList.toggle('hidden', !isSafeAvatarUrl(tempAvatarUrl));
         }
+        renderContinentalAvatars();
       }
 
       function openEditProfileModal() {
@@ -4014,6 +4025,40 @@
       function closeModal(modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+      }
+
+      const CONTINENTAL_AVATARS = [
+        { url: 'assets/avatars/asia-f.jpg', label: 'Asia' },
+        { url: 'assets/avatars/asia-m.jpg', label: 'Asia' },
+        { url: 'assets/avatars/africa-f.jpg', label: 'Africa' },
+        { url: 'assets/avatars/africa-m.jpg', label: 'Africa' },
+        { url: 'assets/avatars/europe-f.jpg', label: 'Europe' },
+        { url: 'assets/avatars/europe-m.jpg', label: 'Europe' },
+        { url: 'assets/avatars/namerica-f.jpg', label: 'N. America' },
+        { url: 'assets/avatars/namerica-m.jpg', label: 'N. America' },
+        { url: 'assets/avatars/samerica-f.jpg', label: 'S. America' },
+        { url: 'assets/avatars/samerica-m.jpg', label: 'S. America' },
+        { url: 'assets/avatars/oceania-f.jpg', label: 'Oceania' },
+        { url: 'assets/avatars/oceania-m.jpg', label: 'Oceania' }
+      ];
+
+      function renderContinentalAvatars() {
+        if (!els.continentalAvatarGrid) return;
+        els.continentalAvatarGrid.innerHTML = CONTINENTAL_AVATARS.map(av => {
+          const active = tempAvatarUrl === av.url;
+          return `
+            <button data-preset-avatar="${escapeHtml(av.url)}" type="button" class="group relative flex flex-col items-center gap-1 p-1 rounded-xl border transition-all ${
+              active
+                ? 'border-[#e41df2] bg-[#f7f128]/25 dark:bg-[#f7f128]/15 ring-2 ring-[#f7f128]'
+                : 'border-slate-200 dark:border-dc-border bg-slate-50 dark:bg-dc-rail hover:border-[#f7f128]'
+            }" title="${escapeHtml(av.label)}">
+              <span class="w-12 h-12 rounded-xl overflow-hidden block shadow-xs">
+                <img src="${escapeHtml(av.url)}" alt="${escapeHtml(av.label)} avatar" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              </span>
+              <span class="text-[9.5px] font-semibold text-slate-600 dark:text-slate-300 leading-none truncate max-w-full">${escapeHtml(av.label)}</span>
+            </button>
+          `;
+        }).join('');
       }
 
       let tempAvatarColor = state.avatarColor;
@@ -4796,6 +4841,17 @@
           els.removeAvatarBtn.addEventListener('click', () => {
             tempAvatarUrl = '';
             renderProfileAvatarPreview();
+          });
+        }
+        if (els.continentalAvatarGrid) {
+          els.continentalAvatarGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-preset-avatar]');
+            if (!btn) return;
+            const pickedUrl = btn.dataset.presetAvatar;
+            if (!isSafeAvatarUrl(pickedUrl)) return;
+            tempAvatarUrl = pickedUrl;
+            renderProfileAvatarPreview();
+            showToast('Avatar selected — click Save to apply');
           });
         }
         els.nicknameInput.addEventListener('input', renderProfileAvatarPreview);
