@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23f7f128'/%3E%3Cpath d='M13 21h8l4.2 17.5L30.5 21h6l5.3 17.5L46 21h6.5l-7 25h-7.2L33.5 30.2 28.7 46h-7.2L13 21z' fill='%23111111'/%3E%3Ccircle cx='50.5' cy='43.5' r='5.5' fill='%23e41df2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
@@ -139,19 +139,28 @@
     }
 
     .hig-composer-shell {
-      background: var(--hig-glass);
-      backdrop-filter: saturate(180%) blur(26px);
-      -webkit-backdrop-filter: saturate(180%) blur(26px);
-      border-top: 0.5px solid var(--hig-separator);
-      padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+      background: transparent;
+      border-top: none;
+      pointer-events: none;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .hig-composer-shell > * {
+      pointer-events: auto;
     }
 
     .hig-composer-pill {
-      background: var(--hig-bg-input) !important;
-      border: 0.5px solid var(--hig-separator) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
       border-radius: 9999px !important;
-      box-shadow: inset 0 0.5px 0 var(--hig-glass-edge);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
       min-height: 46px;
+    }
+    html.dark .hig-composer-pill {
+      background: rgba(28, 28, 30, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
     .hig-composer-pill:focus-within {
       border-color: #111111 !important;
@@ -255,8 +264,9 @@
       font-family: "Aeonik", system-ui, sans-serif;
     }
     .mc-mono {
-      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      letter-spacing: 0.03em;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Calm luminous backdrop for lobby */
@@ -473,23 +483,19 @@
 
       <!-- Navigation Tabs -->
       <div class="p-3 pb-2 shrink-0">
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-dc-rail border border-black/5 dark:border-dc-border">
-          <button data-nav="chat" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors bg-white dark:bg-dc-surface text-[#111111] dark:text-white shadow-sm">
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-dc-rail border border-black/5 dark:border-dc-border">
+          <button data-nav="chat" type="button" class="nav-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-[11.5px] font-semibold transition-colors bg-white dark:bg-dc-surface text-[#111111] dark:text-white shadow-sm">
             <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
             <span>Chat</span>
           </button>
-          <button data-nav="friends" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
+          <button data-nav="friends" type="button" class="nav-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-[11.5px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
             <span>Friends</span>
             <span id="friendsBadge" class="hidden mc-mono text-[9.5px] font-bold px-1.5 rounded-full bg-[#f7f128] text-[#111111]">0</span>
           </button>
-          <button data-nav="history" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
+          <button data-nav="history" type="button" class="nav-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-[11.5px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
             <i data-lucide="history" class="w-3.5 h-3.5"></i>
             <span>Logs</span>
-          </button>
-          <button data-nav="deploy" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
-            <i data-lucide="github" class="w-3.5 h-3.5"></i>
-            <span>GitHub</span>
           </button>
         </div>
       </div>
@@ -564,111 +570,120 @@
         </div>
 
         <!-- Region Matchmaking Filter -->
-        <div class="pt-1 border-t border-slate-200 dark:border-dc-border space-y-1.5">
-          <label for="regionFilterSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Match Region</label>
-          <select id="regionFilterSelect" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent">
-            <option value="all">Anywhere (Global)</option>
-            <option value="Bangladesh">Bangladesh</option>
-            <option value="United States">United States</option>
-            <option value="United Kingdom">United Kingdom</option>
-            <option value="Canada">Canada</option>
-            <option value="India">India</option>
-            <option value="Netherlands">Netherlands</option>
-            <option value="Japan">Japan</option>
-            <option value="Brazil">Brazil</option>
-          </select>
+        <div class="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2">
+          <label for="regionFilterSelect" class="block text-[12.5px] font-semibold text-[#111111] dark:text-white">Match region</label>
+          <div class="relative">
+            <select id="regionFilterSelect" class="appearance-none w-full h-[40px] pl-3.5 pr-9 text-[13px] font-medium rounded-xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
+              <option value="all">Anywhere (Global)</option>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="United States">United States</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="Canada">Canada</option>
+              <option value="India">India</option>
+              <option value="Netherlands">Netherlands</option>
+              <option value="Japan">Japan</option>
+              <option value="Brazil">Brazil</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-black/45 dark:text-white/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
         </div>
 
         <!-- Gender Matchmaking Filter (Single-Gender = Pro Subscription) -->
-        <div class="pt-1 space-y-1.5">
+        <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label for="genderFilterSelect" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Match Gender</label>
+            <label for="genderFilterSelect" class="text-[12.5px] font-semibold text-[#111111] dark:text-white">Match with</label>
             <button id="openProBadgeBtn" type="button" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors">Pro</button>
           </div>
-          <select id="genderFilterSelect" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent">
-            <option value="all">Anyone (Free)</option>
-            <option value="Female">Female (Pro 🔒)</option>
-            <option value="Male">Male (Pro 🔒)</option>
-            <option value="Non-binary">Non-binary (Pro 🔒)</option>
-          </select>
+          <div class="relative">
+            <select id="genderFilterSelect" class="appearance-none w-full h-[40px] pl-3.5 pr-9 text-[13px] font-medium rounded-xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
+              <option value="all">Anyone (Free)</option>
+              <option value="Female">Female (Pro 🔒)</option>
+              <option value="Male">Male (Pro 🔒)</option>
+              <option value="Non-binary">Non-binary (Pro 🔒)</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-black/45 dark:text-white/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
         </div>
 
         <!-- Match Settings -->
-        <div class="pt-1 border-t border-slate-200 dark:border-dc-border space-y-2.5">
-          <div class="flex items-center justify-between">
+        <div class="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-medium">Match by interests</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Falls back to random if quiet</div>
+              <div class="text-[13px] font-semibold text-[#111111] dark:text-white">Match by interests</div>
+              <div class="text-[11.5px] text-black/50 dark:text-white/50">Falls back to random if quiet</div>
             </div>
-            <button id="matchInterestToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
+            <button id="matchInterestToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
 
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-medium">Block spam links</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Masks URLs sent by strangers</div>
+              <div class="text-[13px] font-semibold text-[#111111] dark:text-white">Block spam links</div>
+              <div class="text-[11.5px] text-black/50 dark:text-white/50">Masks URLs sent by strangers</div>
             </div>
-            <button id="blockLinksToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
+            <button id="blockLinksToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
 
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-medium">Sound effects</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Subtle chime on match &amp; reply</div>
+              <div class="text-[13px] font-semibold text-[#111111] dark:text-white">Sound effects</div>
+              <div class="text-[11.5px] text-black/50 dark:text-white/50">Subtle chime on match &amp; reply</div>
             </div>
-            <button id="soundToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
+            <button id="soundToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
 
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-medium">Dark mode</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">WrongNumber signature dark UI</div>
+              <div class="text-[13px] font-semibold text-[#111111] dark:text-white">Dark mode</div>
+              <div class="text-[11.5px] text-black/50 dark:text-white/50">Signature dark appearance</div>
             </div>
-            <button id="themeToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
-              <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+            <button id="themeToggle" type="button" role="switch" aria-checked="false" class="w-10 h-5 rounded-full bg-black/15 dark:bg-dc-input relative transition-colors focus:outline-none shrink-0">
+              <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-0.5 transition-transform"></span>
             </button>
           </div>
         </div>
 
         <!-- Translator Settings -->
-        <div class="pt-3 border-t border-slate-200 dark:border-dc-border space-y-2.5">
+        <div class="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-400"></i>
-              <span>Chat Translator</span>
+            <span class="text-[12.5px] font-semibold text-[#111111] dark:text-white flex items-center gap-1.5">
+              <i data-lucide="languages" class="w-3.5 h-3.5 text-[#111111]/70 dark:text-[#f7f128]"></i>
+              <span>Chat translator</span>
             </span>
           </div>
           <div>
-            <label for="translateLangSelect" class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Translate messages to</label>
-            <select id="translateLangSelect" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent">
-              <option value="en">English</option>
-              <option value="es">Spanish (Español)</option>
-              <option value="fr">French (Français)</option>
-              <option value="de">German (Deutsch)</option>
-              <option value="pt">Portuguese (Português)</option>
-              <option value="bn">Bangla (বাংলা)</option>
-              <option value="hi">Hindi (हिन्दी)</option>
-              <option value="ar">Arabic (العربية)</option>
-              <option value="ja">Japanese (日本語)</option>
-              <option value="ko">Korean (한국어)</option>
-              <option value="zh-CN">Chinese (中文)</option>
-              <option value="ru">Russian (Русский)</option>
-              <option value="tr">Turkish (Türkçe)</option>
-              <option value="id">Indonesian (Bahasa)</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium">Auto-translate all</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Convert incoming texts live</div>
+            <label for="translateLangSelect" class="block text-[11.5px] text-black/50 dark:text-white/50 mb-1.5">Translate messages to</label>
+            <div class="relative">
+              <select id="translateLangSelect" class="appearance-none w-full h-[40px] pl-3.5 pr-9 text-[13px] font-medium rounded-xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
+                <option value="en">English</option>
+                <option value="es">Spanish (Español)</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+                <option value="pt">Portuguese (Português)</option>
+                <option value="bn">Bangla (বাংলা)</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="ar">Arabic (العربية)</option>
+                <option value="ja">Japanese (日本語)</option>
+                <option value="ko">Korean (한국어)</option>
+                <option value="zh-CN">Chinese (中文)</option>
+                <option value="ru">Russian (Русский)</option>
+                <option value="tr">Turkish (Türkçe)</option>
+                <option value="id">Indonesian (Bahasa)</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-black/45 dark:text-white/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             </div>
-            <button id="autoTranslateToggle" type="button" role="switch" aria-checked="false" class="w-10 h-5 rounded-full bg-slate-300 dark:bg-dc-input relative transition-colors focus:outline-none">
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div>
+              <div class="text-[13px] font-semibold text-[#111111] dark:text-white">Auto-translate all</div>
+              <div class="text-[11.5px] text-black/50 dark:text-white/50">Convert incoming texts live</div>
+            </div>
+            <button id="autoTranslateToggle" type="button" role="switch" aria-checked="false" class="w-10 h-5 rounded-full bg-black/15 dark:bg-dc-input relative transition-colors focus:outline-none shrink-0">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-0.5 transition-transform"></span>
             </button>
           </div>
@@ -676,15 +691,15 @@
       </div>
 
       <!-- User Profile Footer -->
-      <div class="p-3 border-t border-slate-200 dark:border-dc-border bg-slate-50 dark:bg-dc-rail shrink-0">
+      <div class="p-3 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#f7f7f8] dark:bg-dc-rail shrink-0">
         <div class="flex items-center justify-between gap-2">
           <button id="openMyBioBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 transition-opacity focus:outline-none" title="View your bio page">
-            <div id="userAvatar" class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-xs shrink-0 select-none">
+            <div id="userAvatar" class="w-8 h-8 rounded-full bg-[#111111] dark:bg-[#f7f128] flex items-center justify-center text-white dark:text-[#111111] font-bold text-xs shrink-0 select-none">
               G
             </div>
             <div class="min-w-0">
-              <div id="userNicknameDisplay" class="text-xs font-semibold truncate">Guest_4821</div>
-              <div class="text-[10px] text-emerald-500 font-medium">View my bio</div>
+              <div id="userNicknameDisplay" class="text-[13px] font-semibold text-[#111111] dark:text-white truncate">Guest_4821</div>
+              <div class="text-[11px] text-black/50 dark:text-white/50 font-medium">View my bio</div>
             </div>
           </button>
           <button id="editProfileBtn" type="button" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-dc-surface transition-colors" title="Edit nickname & avatar">
@@ -790,139 +805,149 @@
         </div>
       </section>
 
-      <!-- VIEW 1B: BEFORE YOU START (Home-Page Styled Setup & Rules Gate) -->
-      <section id="rulesView" class="hidden mc-body wn-dots-bg flex-1 flex-col min-h-0 overflow-hidden">
-        <div class="flex-1 overflow-y-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-6">
-        <div class="w-full max-w-[680px] mx-auto space-y-6">
-          <!-- Header -->
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <button id="rulesBackBtn" type="button" class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border text-[#111111] dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-[#111111] transition-colors" aria-label="Go back">
-                <i data-lucide="chevron-left" class="w-5 h-5"></i>
-              </button>
-              <h1 class="mc-display text-[1.75rem] sm:text-[2.25rem] text-[#111111] dark:text-white">Before you start</h1>
-            </div>
-            <span class="mc-display hidden sm:inline text-[15px] tracking-[-0.03em] text-[#111111] dark:text-white">wrongnumber.</span>
+      <!-- VIEW 1B: BEFORE YOU START (Clean Revolut/Apple-style 2-Column Setup) -->
+      <section id="rulesView" class="hidden mc-body bg-white dark:bg-[#0c0c0e] flex-1 flex-col min-h-0 overflow-hidden">
+        <!-- Minimal Top Bar (exact same wrongnumber. position as home page) -->
+        <div class="shrink-0 border-b border-black/[0.06] dark:border-white/[0.08] bg-white/90 dark:bg-[#0c0c0e]/90 backdrop-blur-xl">
+          <div class="w-full max-w-[1440px] mx-auto px-6 sm:px-10 pt-5 sm:pt-7 pb-4 flex items-center justify-between gap-4">
+            <button type="button" onclick="document.getElementById('rulesBackBtn').click()" class="mc-display text-xl sm:text-[22px] tracking-[-0.03em] text-[#111111] dark:text-white select-none hover:opacity-70 transition-opacity" aria-label="Back to home">
+              wrongnumber.
+            </button>
+            <span class="mc-mono text-[10.5px] uppercase font-semibold text-black/45 dark:text-white/45">No sign-up · 18+</span>
           </div>
+        </div>
 
-          <!-- Community Rules Card -->
-          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] overflow-hidden divide-y divide-black/5 dark:divide-dc-border">
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-[#f7f128] text-[#111111] text-[10px] font-semibold uppercase">Age 18</span>
-              <span>You must be 18 or older. If you are younger, please leave.</span>
-            </div>
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[10px] font-semibold uppercase">Respect</span>
-              <span>No harassment, threats, bullying or hate.</span>
-            </div>
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">Clean</span>
-              <span>No sexual content. Do not send or ask for it.</span>
-            </div>
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">Private</span>
-              <span>No phone numbers, links or social media.</span>
-            </div>
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">No Ads</span>
-              <span>No promoting, selling or scams. Nothing illegal.</span>
-            </div>
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-[#e41df2]/10 text-[#a80fb3] dark:text-[#f06bff] text-[10px] font-semibold uppercase">Humans Only</span>
-              <span>No bots or AI agents chatting for you.</span>
-            </div>
-            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
-              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">Report</span>
-              <span>Report rule breakers. We review and ban them.</span>
-            </div>
-          </div>
+        <!-- Scrollable Content: Form Dead-Center, House Rules on Right -->
+        <div class="flex-1 overflow-y-auto px-5 sm:px-10 py-8 sm:py-12">
+          <div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 xl:grid-cols-[1fr_540px_1fr] gap-10 items-start">
 
-          <p class="mc-mono text-[11px] uppercase text-black/50 dark:text-white/50 leading-relaxed px-1">
-            Chats are deleted when they end. Reported chats are saved so we can review them.
-          </p>
+            <!-- Left balance spacer (keeps form mathematically centered on xl+) -->
+            <div class="hidden xl:block"></div>
 
-          <!-- MATCH REGION + MATCH GENDER Card -->
-          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
-            <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Who do you want to meet?</div>
-
-            <!-- I AM selector -->
-            <div class="space-y-1.5">
-              <div class="mc-mono text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55">I am</div>
-              <div id="rulesMyGenderGroup" class="grid grid-cols-3 gap-2">
-                <button type="button" data-my-gender="Male" class="rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all">Male</button>
-                <button type="button" data-my-gender="Female" class="rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all">Female</button>
-                <button type="button" data-my-gender="Non-binary" class="rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all">Other</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end pt-1">
-              <div class="space-y-1.5">
-                <label for="rulesRegionSelect" class="mc-mono block text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55 h-5 leading-5">Match Region</label>
-                <select id="rulesRegionSelect" class="w-full h-[44px] px-3.5 py-0 text-[14px] font-medium rounded-2xl bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border text-[#111111] dark:text-white focus:outline-none focus:border-[#111111] dark:focus:border-white">
-                  <option value="all">Anywhere (Global)</option>
-                  <option value="Bangladesh">Bangladesh</option>
-                  <option value="United States">United States</option>
-                  <option value="United Kingdom">United Kingdom</option>
-                  <option value="Canada">Canada</option>
-                  <option value="India">India</option>
-                  <option value="Netherlands">Netherlands</option>
-                  <option value="Japan">Japan</option>
-                  <option value="Brazil">Brazil</option>
-                </select>
-              </div>
-
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between h-5">
-                  <label for="rulesGenderSelect" class="mc-mono text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55">Match Gender</label>
-                  <button type="button" onclick="document.getElementById('openProBadgeBtn').click()" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111]">Pro</button>
+            <!-- CENTER: Primary Setup Form -->
+            <div class="w-full max-w-[540px] mx-auto space-y-9">
+              <div class="flex items-start gap-3.5">
+                <button id="rulesBackBtn" type="button" class="mt-0.5 sm:mt-1 w-10 h-10 rounded-full inline-flex items-center justify-center bg-[#f3f3f5] dark:bg-white/[0.08] text-[#111111] dark:text-white hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] transition-colors shrink-0" aria-label="Go back">
+                  <i data-lucide="chevron-left" class="w-5 h-5 stroke-[2.25]"></i>
+                </button>
+                <div class="space-y-1.5">
+                  <h1 class="mc-display text-[2.1rem] sm:text-[2.75rem] tracking-[-0.035em] leading-[1.02] text-[#111111] dark:text-white">Before you start</h1>
+                  <p class="text-[15.5px] text-black/55 dark:text-white/55">Pick who you want to talk to. Takes five seconds.</p>
                 </div>
-                <select id="rulesGenderSelect" class="w-full h-[44px] px-3.5 py-0 text-[14px] font-medium rounded-2xl bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border text-[#111111] dark:text-white focus:outline-none focus:border-[#111111] dark:focus:border-white">
-                  <option value="all">Anyone (Free)</option>
-                  <option value="Female">Female (Pro 🔒)</option>
-                  <option value="Male">Male (Pro 🔒)</option>
-                  <option value="Non-binary">Non-binary (Pro 🔒)</option>
-                </select>
+              </div>
+
+              <!-- I am (Single Sleek Segmented Control) -->
+              <div class="space-y-2.5">
+                <div class="text-[13.5px] font-semibold text-[#111111] dark:text-white">I am</div>
+                <div id="rulesMyGenderGroup" class="grid grid-cols-3 p-1 rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] gap-1">
+                  <button type="button" data-my-gender="Male" class="rules-my-gender-btn h-[42px] rounded-xl text-[#111111] dark:text-white font-semibold text-[14px] transition-all">Male</button>
+                  <button type="button" data-my-gender="Female" class="rules-my-gender-btn h-[42px] rounded-xl text-[#111111] dark:text-white font-semibold text-[14px] transition-all">Female</button>
+                  <button type="button" data-my-gender="Non-binary" class="rules-my-gender-btn h-[42px] rounded-xl text-[#111111] dark:text-white font-semibold text-[14px] transition-all">Other</button>
+                </div>
+              </div>
+
+              <!-- Match Region & Match Gender -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label for="rulesRegionSelect" class="block text-[13.5px] font-semibold text-[#111111] dark:text-white h-5 leading-5">Region</label>
+                  <div class="relative">
+                    <select id="rulesRegionSelect" class="appearance-none w-full h-[46px] pl-4 pr-10 text-[14.5px] font-medium rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
+                      <option value="all">Anywhere (Global)</option>
+                      <option value="Bangladesh">Bangladesh</option>
+                      <option value="United States">United States</option>
+                      <option value="United Kingdom">United Kingdom</option>
+                      <option value="Canada">Canada</option>
+                      <option value="India">India</option>
+                      <option value="Netherlands">Netherlands</option>
+                      <option value="Japan">Japan</option>
+                      <option value="Brazil">Brazil</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-black/50 dark:text-white/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between h-5">
+                    <label for="rulesGenderSelect" class="text-[13.5px] font-semibold text-[#111111] dark:text-white">Match with</label>
+                    <button type="button" onclick="document.getElementById('openProBadgeBtn').click()" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors">Pro</button>
+                  </div>
+                  <div class="relative">
+                    <select id="rulesGenderSelect" class="appearance-none w-full h-[46px] pl-4 pr-10 text-[14.5px] font-medium rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
+                      <option value="all">Anyone (Free)</option>
+                      <option value="Female">Female (Pro 🔒)</option>
+                      <option value="Male">Male (Pro 🔒)</option>
+                      <option value="Non-binary">Non-binary (Pro 🔒)</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-black/50 dark:text-white/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interests (Open, borderless hairline section) -->
+              <div class="pt-7 border-t border-black/[0.08] dark:border-white/[0.08] space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-[13.5px] font-semibold text-[#111111] dark:text-white">Interests</div>
+                    <p class="text-[13px] text-black/50 dark:text-white/50">Optional — we match you with people who share them.</p>
+                  </div>
+                  <button id="rulesClearTagsBtn" type="button" class="text-[12.5px] font-semibold text-black/45 dark:text-white/45 hover:text-[#111111] dark:hover:text-white transition-colors shrink-0">Clear</button>
+                </div>
+
+                <form id="rulesInterestForm" class="flex gap-2">
+                  <input id="rulesInterestInput" type="text" maxlength="24" placeholder="Add a topic (music, anime, coding...)" class="flex-1 min-w-0 px-4 h-[46px] text-[14.5px] rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] focus:outline-none text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40 transition-colors" />
+                  <button type="submit" class="px-5 h-[46px] rounded-2xl bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#e41df2] hover:text-white text-[13.5px] font-semibold transition-colors shrink-0">Add</button>
+                </form>
+
+                <div id="rulesInterestChips" class="flex flex-wrap gap-1.5 min-h-[20px]"></div>
+
+                <div class="space-y-2">
+                  <div class="text-[12px] font-medium text-black/45 dark:text-white/45">Popular</div>
+                  <div id="rulesPopularTags" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-between gap-4">
+                  <div>
+                    <div class="text-[14px] font-semibold text-[#111111] dark:text-white">Match by interests</div>
+                    <div class="text-[12.5px] text-black/50 dark:text-white/50">Falls back to random if quiet</div>
+                  </div>
+                  <button id="rulesMatchInterestToggle" type="button" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
+                    <span class="toggle-knob block w-5 h-5 rounded-full bg-white shadow transform translate-x-[22px] transition-all"></span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- YOUR INTERESTS + POPULAR TAGS Card -->
-          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Your Interests</div>
-              <button id="rulesClearTagsBtn" type="button" class="mc-mono text-[10.5px] uppercase font-semibold text-black/45 dark:text-white/45 hover:text-[#111111] dark:hover:text-white transition-colors">Clear all</button>
-            </div>
-
-            <form id="rulesInterestForm" class="flex gap-2">
-              <input id="rulesInterestInput" type="text" maxlength="24" placeholder="Add an interest..." class="flex-1 min-w-0 px-4 py-2.5 min-h-[44px] text-[14.5px] rounded-full bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border focus:outline-none focus:border-[#111111] dark:focus:border-white text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40" />
-              <button type="submit" class="mc-mono px-5 min-h-[44px] rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#e41df2] hover:text-white text-[11px] font-semibold uppercase transition-colors shrink-0">Add</button>
-            </form>
-
-            <div id="rulesInterestChips" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
-
-            <div class="space-y-2 pt-1">
-              <div class="mc-mono text-[10px] uppercase text-black/45 dark:text-white/45">Popular tags</div>
-              <div id="rulesPopularTags" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <!-- Match by interests toggle -->
-            <div class="pt-3 border-t border-black/5 dark:border-dc-border flex items-center justify-between gap-4">
-              <div>
-                <div class="text-[14.5px] font-bold text-[#111111] dark:text-white">Match by interests</div>
-                <div class="text-[12.5px] text-black/55 dark:text-white/55">Falls back to random if quiet</div>
+            <!-- RIGHT: Calm House Rules Panel -->
+            <aside class="w-full max-w-[540px] xl:max-w-[350px] mx-auto xl:mx-0 xl:justify-self-start rounded-3xl bg-[#f7f7f8] dark:bg-[#141417] p-6 sm:p-7 space-y-5 xl:sticky xl:top-8">
+              <div class="flex items-center justify-between">
+                <h2 class="text-[15px] font-bold tracking-[-0.01em] text-[#111111] dark:text-white">House rules</h2>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/55 dark:text-white/55">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2]"></span>
+                  Humans only
+                </span>
               </div>
-              <button id="rulesMatchInterestToggle" type="button" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-[#111111] dark:bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
-                <span class="toggle-knob block w-5 h-5 rounded-full bg-white shadow transform translate-x-[22px] transition-transform"></span>
-              </button>
-            </div>
+
+              <ol class="space-y-3.5 text-[13.5px] leading-snug text-[#111111]/80 dark:text-white/75">
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">01</span><span><strong class="text-[#111111] dark:text-white">18 or older.</strong> Leave if you are younger.</span></li>
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">02</span><span><strong class="text-[#111111] dark:text-white">Be respectful.</strong> No harassment, threats or hate.</span></li>
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">03</span><span><strong class="text-[#111111] dark:text-white">Keep it clean.</strong> No sexual content or requests.</span></li>
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">04</span><span><strong class="text-[#111111] dark:text-white">Stay private.</strong> No phone numbers, links or socials.</span></li>
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">05</span><span><strong class="text-[#111111] dark:text-white">No ads or scams.</strong> Nothing illegal or promotional.</span></li>
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">06</span><span><strong class="text-[#111111] dark:text-white">Real people only.</strong> No bots or AI agents.</span></li>
+                <li class="flex gap-3"><span class="mc-mono text-[11px] font-semibold text-black/35 dark:text-white/35 pt-0.5 tabular-nums">07</span><span><strong class="text-[#111111] dark:text-white">Report bad actors.</strong> We review and ban them.</span></li>
+              </ol>
+
+              <p class="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] text-[12px] text-black/50 dark:text-white/45 leading-relaxed">
+                Chats are deleted as soon as they end. Reported chats are saved briefly for moderation review.
+              </p>
+            </aside>
+
           </div>
-
-        </div>
         </div>
 
-        <!-- Sticky Bottom Bar: Always-visible 18+ checkbox + Primary CTA -->
-        <div class="shrink-0 border-t border-black/10 dark:border-dc-border bg-white/90 dark:bg-[#141416] backdrop-blur-xl px-4 sm:px-8 py-3.5" style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom));">
-          <div class="w-full max-w-[680px] mx-auto space-y-2.5">
+        <!-- Clean Sticky Bottom Action Bar (centered to match form width) -->
+        <div class="shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c0e]/95 backdrop-blur-xl px-5 sm:px-10 py-3.5" style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom));">
+          <div class="w-full max-w-[540px] mx-auto space-y-2.5">
             <label class="flex items-center gap-3 cursor-pointer select-none px-1">
               <input id="rulesAgreeCheckbox" type="checkbox" class="w-5 h-5 rounded accent-[#e41df2] shrink-0 cursor-pointer" />
               <span class="text-[13.5px] sm:text-[14px] text-[#111111] dark:text-slate-100 leading-snug">
@@ -965,7 +990,7 @@
       </section>
 
       <!-- VIEW 3: ACTIVE CHAT -->
-      <section id="chatView" class="hidden mc-body wn-dots-bg flex-1 flex-col min-h-0">
+      <section id="chatView" class="hidden relative mc-body wn-dots-bg flex-1 flex-col min-h-0">
         <!-- Collapsible 2-Player Mini-Games Drawer (WrongNumber Branded) -->
         <div id="gameDrawer" class="hidden border-b border-black/10 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl px-4 sm:px-6 py-4 shrink-0 mc-body">
           <div class="max-w-lg mx-auto space-y-3.5">
@@ -1006,10 +1031,10 @@
         </div>
 
         <!-- Messages Container -->
-        <div id="messagesList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-2.5 w-full max-w-4xl mx-auto"></div>
+        <div id="messagesList" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-5 pb-24 space-y-2.5 w-full max-w-4xl mx-auto"></div>
 
         <!-- Reconnecting Banner -->
-        <div id="reconnectingBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-2 px-4 py-2.5 rounded-full bg-[#f7f128]/25 dark:bg-[#f7f128]/12 border border-[#111111]/15 dark:border-[#f7f128]/45 flex items-center justify-between gap-3 shrink-0 shadow-xs">
+        <div id="reconnectingBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-[80px] px-4 py-2.5 rounded-full bg-[#f7f128]/25 dark:bg-[#f7f128]/12 border border-[#111111]/15 dark:border-[#f7f128]/45 flex items-center justify-between gap-3 shrink-0 shadow-xs">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#e41df2] animate-pulse shrink-0"></span>
             <span id="reconnectingText" class="text-[12.5px] font-bold text-[#111111] dark:text-[#f7f128] truncate">Reconnecting...</span>
@@ -1019,8 +1044,8 @@
           </button>
         </div>
 
-        <!-- Typing Indicator -->
-        <div id="typingIndicator" class="hidden w-full max-w-4xl mx-auto px-4 sm:px-6 py-2 text-xs text-black/55 dark:text-white/60 flex items-center gap-2 shrink-0">
+        <!-- Typing Indicator (clears floating composer) -->
+        <div id="typingIndicator" class="hidden w-full max-w-4xl mx-auto px-4 sm:px-6 pb-2 pt-1 mb-[74px] text-xs text-black/55 dark:text-white/60 flex items-center gap-2 shrink-0">
           <div class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-xs">
             <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] typing-dot"></span>
             <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] typing-dot"></span>
@@ -1029,8 +1054,8 @@
           <span id="typingText" class="mc-mono text-[10.5px] uppercase font-medium">Stranger is typing...</span>
         </div>
 
-        <!-- Disconnected Banner -->
-        <div id="disconnectedBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-3 px-4 py-3.5 rounded-3xl bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <!-- Disconnected Banner (clears floating composer) -->
+        <div id="disconnectedBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-[82px] px-4 py-3.5 rounded-3xl bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div class="text-[13.5px] font-medium text-[#111111] dark:text-white" id="disconnectedText">
             The conversation has ended.
           </div>
@@ -1045,7 +1070,7 @@
         </div>
 
         <!-- Bottom Composer (Mobbin / Messages-inspired Pill Dock) -->
-        <div class="hig-composer-shell px-3 sm:px-5 pt-2.5 shrink-0 relative">
+        <div class="hig-composer-shell absolute bottom-0 inset-x-0 px-3 sm:px-5 pt-2 z-20">
           <!-- Emoji Picker Popover -->
           <div id="emojiPopover" class="hidden absolute bottom-[74px] right-4 sm:right-16 z-30 w-64 p-2.5 rounded-2xl bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl border border-slate-200 dark:border-dc-border shadow-2xl shadow-black/10">
             <div class="text-[11px] font-semibold text-slate-400 mb-2 px-1">Quick Emojis</div>
@@ -2001,13 +2026,13 @@
         btn.setAttribute('aria-checked', String(checked));
         const knob = btn.querySelector('.toggle-knob');
         if (checked) {
-          btn.classList.remove('bg-slate-300', 'bg-black/20', 'bg-dc-accent', 'dark:bg-dc-input');
-          btn.classList.add('bg-[#111111]', 'dark:bg-[#f7f128]');
+          btn.classList.remove('bg-slate-300', 'bg-black/15', 'bg-black/20', 'bg-dc-accent', 'bg-[#111111]', 'dark:bg-[#f7f128]', 'dark:bg-dc-input');
+          btn.classList.add('bg-[#e41df2]');
           knob.classList.add('translate-x-5');
           knob.classList.remove('translate-x-0.5');
         } else {
-          btn.classList.remove('bg-dc-accent', 'bg-[#111111]', 'dark:bg-[#f7f128]');
-          btn.classList.add('bg-black/20', 'dark:bg-dc-input');
+          btn.classList.remove('bg-dc-accent', 'bg-[#e41df2]', 'bg-[#111111]', 'dark:bg-[#f7f128]');
+          btn.classList.add('bg-black/15', 'dark:bg-dc-input');
           knob.classList.remove('translate-x-5');
           knob.classList.add('translate-x-0.5');
         }
@@ -2681,6 +2706,7 @@
             matchRef.on('value', (mSnap) => {
               const m = mSnap.val();
               if (m && m.roomId && state.view === 'searching') {
+                clearTimeout(searchTimer);
                 matchRef.off();
                 matchRef.remove();
                 state.fbMatchRef = null;
@@ -2698,11 +2724,57 @@
                 );
               }
             });
+            // Honest fallback: if no human joins within 12s, connect to clearly-labeled WrongNumber AI
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+              if (state.view !== 'searching') return;
+              cleanupFirebaseRefs();
+              startWrongNumberAI();
+            }, 12000);
           }
         }).catch(() => {
           showToast('Connection error. Please try again.');
           setView('lobby');
         });
+      }
+
+      function startWrongNumberAI() {
+        const topics = state.interests.length ? state.interests.slice(0, 3) : ['chatting'];
+        const topicLabel = topics.map(t => '#' + t).join(', ');
+        const aiPersona = {
+          name: 'WrongNumber AI',
+          country: 'AI · Transparent fallback',
+          bio: `Automated practice chat while no strangers are online. Ready to talk about ${topicLabel}.`,
+          color: '#e41df2',
+          tags: [...state.interests],
+          isAI: true,
+          openers: [
+            state.interests.length
+              ? `No real strangers are online right now, so I'm WrongNumber AI! Want to talk about ${topicLabel}?`
+              : `No real strangers are online right now, so I'm WrongNumber AI! What's on your mind today?`
+          ]
+        };
+        const prevMode = state.mode;
+        state.connected = true;
+        connectToStranger(aiPersona, state.interests.slice(0, 3));
+        // Clear default banner and replace with transparent AI notice
+        els.messagesList.innerHTML = '';
+        appendSystemMessage(
+          state.interests.length
+            ? `No strangers online right now — chatting with WrongNumber AI about ${topicLabel}. Tap Skip anytime to look for a real human.`
+            : `No strangers online right now — chatting with WrongNumber AI. Tap Skip anytime to look for a real human.`
+        );
+        state.ttt.mySymbol = 'X';
+        // Preserve user's selected mode so next Skip checks real queue again
+        state.mode = prevMode;
+        showTyping(true);
+        replyTimer = setTimeout(() => {
+          showTyping(false);
+          if (!state.connected || !state.stranger || !state.stranger.isAI) return;
+          const opener = aiPersona.openers[0];
+          appendMessage('stranger', opener);
+          playTone('msg');
+        }, 700);
       }
 
       function joinFirebaseRoom(roomId, peerName, peerColor, isHost, peerCountry, peerBio, peerTags, sharedTags, peerAvatar) {
@@ -3113,19 +3185,27 @@
         if (!box) return;
         if (!box.classList.contains('hidden') && btn) {
           box.classList.add('hidden');
-          btn.textContent = 'Translate';
+          btn.title = 'Translate';
+          btn.classList.remove('bg-[#f7f128]', 'text-[#111111]');
           return;
         }
-        if (btn) btn.textContent = 'Translating...';
+        if (btn) {
+          btn.title = 'Translating...';
+          btn.classList.add('opacity-50');
+        }
         try {
           const out = await translateText(rawText, state.translateLang);
           box.textContent = out;
           box.classList.remove('hidden');
-          if (btn) btn.textContent = 'Hide translation';
+          if (btn) {
+            btn.title = 'Hide translation';
+            btn.classList.add('bg-[#f7f128]', 'text-[#111111]');
+          }
         } catch (_) {
           box.textContent = 'Translation unavailable right now.';
           box.classList.remove('hidden');
-          if (btn) btn.textContent = 'Retry translate';
+        } finally {
+          if (btn) btn.classList.remove('opacity-50');
         }
       }
 
@@ -3293,15 +3373,13 @@
                   </div>
                   <div class="msg-actions-pill flex items-center gap-0.5 p-0.5 rounded-full bg-white/95 dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-md shrink-0">
                     <button type="button" class="msg-reply-btn w-7 h-7 rounded-full text-slate-600 dark:text-slate-300 hover:bg-[#f7f128] hover:text-[#111111] flex items-center justify-center transition-colors" title="Reply" aria-label="Reply">${replyIconSvg}</button>
+                    <button type="button" class="msg-translate-btn w-7 h-7 rounded-full text-slate-600 dark:text-slate-300 hover:bg-[#f7f128] hover:text-[#111111] flex items-center justify-center transition-colors" title="Translate" aria-label="Translate"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button>
                     <button type="button" data-react="👍" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React thumbs up">👍</button>
                     <button type="button" data-react="❤️" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React heart">❤️</button>
                     <button type="button" data-react="😂" class="msg-react-btn w-7 h-7 text-[13px] rounded-full hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 transition-transform flex items-center justify-center" aria-label="React laugh">😂</button>
                   </div>
                 </div>
-                <p class="translated-box hidden mt-1.5 px-3 py-1.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[13px] text-blue-700 dark:text-sky-300 leading-relaxed break-words whitespace-pre-wrap"></p>
-                <div class="flex items-center gap-2 mt-0.5 px-1.5 empty:hidden ${isMe ? 'flex-row-reverse' : ''}">
-                  <button type="button" class="msg-translate-btn text-[11px] font-medium text-dc-accent hover:underline opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">Translate</button>
-                </div>
+                <p class="translated-box hidden mt-1.5 px-3 py-1.5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/10 text-[13px] text-[#111111]/80 dark:text-white/85 leading-relaxed break-words whitespace-pre-wrap"></p>
               </div>
             </div>
           </div>
@@ -4089,7 +4167,7 @@
         renderRpsUI();
         els.rpsResultText.textContent = 'Waiting for partner...';
         sendGameEvent({ game: 'rps', action: 'move', move });
-        if (state.mode === 'instant') {
+        if (state.mode === 'instant' || (state.stranger && state.stranger.isAI)) {
           clearTimeout(rpsBotTimer);
           rpsBotTimer = setTimeout(() => {
             if (!state.connected) return;
@@ -4141,6 +4219,10 @@
               firebase: state.fbReady ? 'Global mode active — matching anyone' : 'Global mode is unavailable right now'
             };
             showToast(modeLabels[state.mode] || 'Mode updated');
+            if (!els.searchingView.classList.contains('hidden')) {
+              closeSidebar();
+              startMatching();
+            }
           });
         });
 
@@ -4413,6 +4495,10 @@
               firebase: state.fbReady ? 'Global mode active — matching anyone' : 'Global mode is unavailable right now'
             };
             showToast(modeLabels[state.mode] || 'Mode updated');
+            if (!els.searchingView.classList.contains('hidden')) {
+              closeSidebar();
+              startMatching();
+            }
           });
         });
         syncModeBtns();
@@ -4449,8 +4535,8 @@
           myGenderBtns.forEach(btn => {
             const active = btn.dataset.myGender === state.gender;
             btn.className = active
-              ? 'rules-my-gender-btn h-[44px] rounded-2xl border-2 border-[#111111] dark:border-[#f7f128] bg-[#111111] dark:bg-[#f7f128] text-white dark:text-[#111111] font-bold text-[14px] transition-all shadow-sm'
-              : 'rules-my-gender-btn h-[44px] rounded-2xl border border-black/10 dark:border-dc-border bg-black/[0.04] dark:bg-dc-input text-[#111111] dark:text-white font-semibold text-[14px] hover:border-black/30 dark:hover:border-white/30 transition-all';
+              ? 'rules-my-gender-btn h-[42px] rounded-xl bg-white dark:bg-[#f7f128] text-[#111111] font-bold text-[14px] transition-all shadow-[0_1px_3px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)]'
+              : 'rules-my-gender-btn h-[42px] rounded-xl text-black/55 dark:text-white/60 hover:text-[#111111] dark:hover:text-white font-medium text-[14px] transition-all';
           });
         };
         if (myGenderBtns.length) {
@@ -4499,13 +4585,12 @@
           });
         }
 
-        // Match by interests toggle sync
+        // Match by interests toggle sync (brand pink ON with white knob)
         const syncMatchToggle = () => {
           if (!matchToggle) return;
           matchToggle.setAttribute('aria-checked', String(state.matchByInterests));
-          matchToggle.classList.toggle('bg-[#111111]', state.matchByInterests);
-          matchToggle.classList.toggle('dark:bg-[#e41df2]', state.matchByInterests);
-          matchToggle.classList.toggle('bg-black/20', !state.matchByInterests);
+          matchToggle.classList.toggle('bg-[#e41df2]', state.matchByInterests);
+          matchToggle.classList.toggle('bg-black/15', !state.matchByInterests);
           const knob = matchToggle.querySelector('.toggle-knob');
           if (knob) {
             knob.classList.toggle('translate-x-[22px]', state.matchByInterests);
