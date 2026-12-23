@@ -101,6 +101,15 @@
       background-color: #ffffff;
       color: #111111;
     }
+    select.appearance-none {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      background-image: none !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 1.2 !important;
+    }
     html.dark select option {
       background-color: #1c1c1e;
       color: #f5f5f7;
@@ -793,9 +802,9 @@
             </div>
           </div>
 
-          <!-- Bottom Feature/Trust Row (Center Aligned) -->
-          <div class="relative z-10 pointer-events-none w-full max-w-[1440px] mx-auto px-5 sm:px-10 pb-6 sm:pb-7 flex justify-center">
-            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-white/90 mc-mono text-[10px] sm:text-[11px] uppercase font-semibold drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+          <!-- Bottom Feature/Trust Row (Center Aligned with subtle frosted scrim for globe contrast) -->
+          <div class="relative z-10 pointer-events-none w-full max-w-[1440px] mx-auto px-5 sm:px-10 pb-5 sm:pb-6 flex justify-center">
+            <div class="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-6 gap-y-2 px-5 py-2 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white/95 mc-mono text-[10px] sm:text-[11px] uppercase font-semibold shadow-lg">
               <span class="inline-flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5"></i>14 Languages</span>
               <span class="inline-flex items-center gap-1.5"><i data-lucide="audio-lines" class="w-3.5 h-3.5"></i>Voice &amp; Images</span>
               <span class="inline-flex items-center gap-1.5"><i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>2-Player Games</span>
@@ -818,14 +827,14 @@
         </div>
 
         <!-- Scrollable Content: Form Dead-Center, House Rules on Right -->
-        <div class="flex-1 overflow-y-auto px-5 sm:px-10 py-8 sm:py-12">
-          <div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 xl:grid-cols-[1fr_540px_1fr] gap-10 items-start">
+        <div class="flex-1 overflow-y-auto px-5 sm:px-10 py-6 sm:py-7">
+          <div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 xl:grid-cols-[1fr_540px_1fr] gap-8 items-start">
 
             <!-- Left balance spacer (keeps form mathematically centered on xl+) -->
             <div class="hidden xl:block"></div>
 
             <!-- CENTER: Primary Setup Form -->
-            <div class="w-full max-w-[540px] mx-auto space-y-9">
+            <div class="w-full max-w-[540px] mx-auto space-y-6">
               <div class="flex items-start gap-3.5">
                 <button id="rulesBackBtn" type="button" class="mt-0.5 sm:mt-1 w-10 h-10 rounded-full inline-flex items-center justify-center bg-[#f3f3f5] dark:bg-white/[0.08] text-[#111111] dark:text-white hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] transition-colors shrink-0" aria-label="Go back">
                   <i data-lucide="chevron-left" class="w-5 h-5 stroke-[2.25]"></i>
@@ -884,7 +893,7 @@
               </div>
 
               <!-- Interests (Open, borderless hairline section) -->
-              <div class="pt-7 border-t border-black/[0.08] dark:border-white/[0.08] space-y-4">
+              <div class="pt-5 border-t border-black/[0.08] dark:border-white/[0.08] space-y-3.5">
                 <div class="flex items-center justify-between">
                   <div>
                     <div class="text-[13.5px] font-semibold text-[#111111] dark:text-white">Interests</div>
