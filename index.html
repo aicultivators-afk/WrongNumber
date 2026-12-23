@@ -761,37 +761,6 @@
             Chats are deleted when they end. Reported chats are saved so we can review them.
           </p>
 
-          <!-- YOUR INTERESTS + POPULAR TAGS Card -->
-          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Your Interests</div>
-              <button id="rulesClearTagsBtn" type="button" class="mc-mono text-[10.5px] uppercase font-semibold text-black/45 dark:text-white/45 hover:text-[#111111] dark:hover:text-white transition-colors">Clear all</button>
-            </div>
-
-            <form id="rulesInterestForm" class="flex gap-2">
-              <input id="rulesInterestInput" type="text" maxlength="24" placeholder="Add an interest..." class="flex-1 min-w-0 px-4 py-2.5 min-h-[44px] text-[14.5px] rounded-full bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border focus:outline-none focus:border-[#111111] dark:focus:border-white text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40" />
-              <button type="submit" class="mc-mono px-5 min-h-[44px] rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#e41df2] hover:text-white text-[11px] font-semibold uppercase transition-colors shrink-0">Add</button>
-            </form>
-
-            <div id="rulesInterestChips" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
-
-            <div class="space-y-2 pt-1">
-              <div class="mc-mono text-[10px] uppercase text-black/45 dark:text-white/45">Popular tags</div>
-              <div id="rulesPopularTags" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <!-- Match by interests toggle -->
-            <div class="pt-3 border-t border-black/5 dark:border-dc-border flex items-center justify-between gap-4">
-              <div>
-                <div class="text-[14.5px] font-bold text-[#111111] dark:text-white">Match by interests</div>
-                <div class="text-[12.5px] text-black/55 dark:text-white/55">Falls back to random if quiet</div>
-              </div>
-              <button id="rulesMatchInterestToggle" type="button" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-[#111111] dark:bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
-                <span class="toggle-knob block w-5 h-5 rounded-full bg-white shadow transform translate-x-[22px] transition-transform"></span>
-              </button>
-            </div>
-          </div>
-
           <!-- MATCH REGION + MATCH GENDER Card -->
           <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
             <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Who do you want to meet?</div>
@@ -823,6 +792,37 @@
                   <option value="Non-binary">Non-binary (Pro 🔒)</option>
                 </select>
               </div>
+            </div>
+          </div>
+
+          <!-- YOUR INTERESTS + POPULAR TAGS Card -->
+          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Your Interests</div>
+              <button id="rulesClearTagsBtn" type="button" class="mc-mono text-[10.5px] uppercase font-semibold text-black/45 dark:text-white/45 hover:text-[#111111] dark:hover:text-white transition-colors">Clear all</button>
+            </div>
+
+            <form id="rulesInterestForm" class="flex gap-2">
+              <input id="rulesInterestInput" type="text" maxlength="24" placeholder="Add an interest..." class="flex-1 min-w-0 px-4 py-2.5 min-h-[44px] text-[14.5px] rounded-full bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border focus:outline-none focus:border-[#111111] dark:focus:border-white text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40" />
+              <button type="submit" class="mc-mono px-5 min-h-[44px] rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#e41df2] hover:text-white text-[11px] font-semibold uppercase transition-colors shrink-0">Add</button>
+            </form>
+
+            <div id="rulesInterestChips" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
+
+            <div class="space-y-2 pt-1">
+              <div class="mc-mono text-[10px] uppercase text-black/45 dark:text-white/45">Popular tags</div>
+              <div id="rulesPopularTags" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Match by interests toggle -->
+            <div class="pt-3 border-t border-black/5 dark:border-dc-border flex items-center justify-between gap-4">
+              <div>
+                <div class="text-[14.5px] font-bold text-[#111111] dark:text-white">Match by interests</div>
+                <div class="text-[12.5px] text-black/55 dark:text-white/55">Falls back to random if quiet</div>
+              </div>
+              <button id="rulesMatchInterestToggle" type="button" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-[#111111] dark:bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
+                <span class="toggle-knob block w-5 h-5 rounded-full bg-white shadow transform translate-x-[22px] transition-transform"></span>
+              </button>
             </div>
           </div>
 
