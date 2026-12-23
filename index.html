@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WrongNumber — Random Text Chat with Strangers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
   <!-- Optional Firebase Realtime Database SDKs for live cross-device chat -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -16,22 +20,22 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'system-ui', 'ui-sans-serif', '"Segoe UI"', 'Roboto', 'sans-serif'],
           },
           colors: {
             dc: {
-              rail: '#111214',
-              sidebar: '#1e1f22',
-              chat: '#2b2d31',
-              surface: '#313338',
-              input: '#383a40',
-              border: '#3f4147',
-              accent: '#5865f2',
-              accentHover: '#4752c4',
-              green: '#23a55a',
-              danger: '#da373c',
-              dangerHover: '#a1282c',
-              warn: '#f0b232',
+              rail: 'var(--hig-bg-tertiary)',
+              sidebar: 'var(--hig-bg-sidebar)',
+              chat: 'var(--hig-bg-base)',
+              surface: 'var(--hig-bg-elevated)',
+              input: 'var(--hig-bg-input)',
+              border: 'var(--hig-separator)',
+              accent: 'var(--hig-accent)',
+              accentHover: 'var(--hig-accent-hover)',
+              green: 'var(--hig-green)',
+              danger: 'var(--hig-red)',
+              dangerHover: 'var(--hig-red-hover)',
+              warn: 'var(--hig-orange)',
             }
           }
         }
@@ -39,21 +43,278 @@
     };
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    /* Apple HIG Semantic Design Tokens — Luminous White (iPhone Duo / Messages inspired) */
+    :root {
+      color-scheme: light dark;
+      --hig-bg-base: #ffffff;
+      --hig-bg-elevated: #ffffff;
+      --hig-bg-sidebar: rgba(245, 245, 247, 0.94);
+      --hig-bg-tertiary: #f5f5f7;
+      --hig-bg-input: #f2f2f7;
+      --hig-separator: rgba(0, 0, 0, 0.09);
+      --hig-glass: rgba(255, 255, 255, 0.80);
+      --hig-glass-edge: rgba(255, 255, 255, 0.90);
+      --hig-label: #1d1d1f;
+      --hig-label-secondary: rgba(29, 29, 31, 0.62);
+      --hig-bubble-in: #e9e9eb;
+      --hig-bubble-in-text: #1d1d1f;
+      --hig-bubble-out: #007aff;
+      --hig-bubble-out-text: #ffffff;
+      --hig-accent: #007aff;
+      --hig-accent-hover: #0066d6;
+      --hig-green: #34c759;
+      --hig-red: #ff3b30;
+      --hig-red-hover: #d70015;
+      --hig-orange: #ff9500;
+      --hig-indigo: #5856d6;
+    }
+
+    html.dark {
+      --hig-bg-base: #000000;
+      --hig-bg-elevated: #1c1c1e;
+      --hig-bg-sidebar: rgba(28, 28, 30, 0.92);
+      --hig-bg-tertiary: #141416;
+      --hig-bg-input: #2c2c2e;
+      --hig-separator: rgba(255, 255, 255, 0.13);
+      --hig-glass: rgba(28, 28, 30, 0.72);
+      --hig-glass-edge: rgba(255, 255, 255, 0.11);
+      --hig-label: #f5f5f7;
+      --hig-label-secondary: rgba(235, 235, 245, 0.68);
+      --hig-bubble-in: #262629;
+      --hig-bubble-in-text: #f5f5f7;
+      --hig-bubble-out: #0a84ff;
+      --hig-bubble-out-text: #ffffff;
+      --hig-accent: #0a84ff;
+      --hig-accent-hover: #409cff;
+      --hig-green: #30d158;
+      --hig-red: #ff453a;
+      --hig-red-hover: #ff6961;
+      --hig-orange: #ff9f0a;
+      --hig-indigo: #6d7cff;
+    }
 
     * { box-sizing: border-box; }
     html, body {
       height: 100%;
       margin: 0;
-      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, ui-sans-serif, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       overflow: hidden;
+      background: var(--hig-bg-base);
+      color: var(--hig-label);
+    }
+
+    /* Typography optical tracking inspired by Apple HIG */
+    h1 { letter-spacing: -0.028em; line-height: 1.08; }
+    h2 { letter-spacing: -0.02em; }
+    h3 { letter-spacing: -0.012em; }
+
+    /* Liquid Glass Chrome Material */
+    .hig-glass-bar {
+      background: var(--hig-glass) !important;
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-color: var(--hig-separator) !important;
+    }
+
+    .hig-glass-card {
+      background: var(--hig-bg-elevated) !important;
+      border: 0.5px solid var(--hig-separator) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 0.5px 0 var(--hig-glass-edge);
+    }
+
+    .hig-composer-shell {
+      background: var(--hig-glass);
+      backdrop-filter: saturate(180%) blur(26px);
+      -webkit-backdrop-filter: saturate(180%) blur(26px);
+      border-top: 0.5px solid var(--hig-separator);
+      padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+    }
+
+    .hig-composer-pill {
+      background: var(--hig-bg-input) !important;
+      border: 0.5px solid var(--hig-separator) !important;
+      border-radius: 9999px !important;
+      box-shadow: inset 0 0.5px 0 var(--hig-glass-edge);
+      min-height: 46px;
+    }
+    .hig-composer-pill:focus-within {
+      border-color: #111111 !important;
+      box-shadow: 0 0 0 3px rgba(247, 241, 40, 0.45);
+    }
+    html.dark .hig-composer-pill:focus-within {
+      border-color: #f7f128 !important;
+      box-shadow: 0 0 0 3px rgba(247, 241, 40, 0.18);
+    }
+
+    .hig-icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      color: var(--hig-label-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .hig-icon-btn:hover {
+      background: rgba(142, 142, 147, 0.18);
+      color: var(--hig-label);
+    }
+    .hig-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Brand Chat Bubble Styles (WrongNumber: Yellow outgoing + Crisp White/Ink incoming) */
+    .hig-bubble-out {
+      background: #f7f128;
+      color: #111111;
+      border-radius: 20px 20px 6px 20px;
+      box-shadow: 0 2px 10px rgba(247, 241, 40, 0.28);
+      font-weight: 500;
+    }
+    .hig-bubble-in {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      border-radius: 20px 20px 20px 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+    }
+    html.dark .hig-bubble-in {
+      background: #1c1c1e;
+      color: #f5f5f7;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Manychat-inspired editorial grid & typography helpers */
+    .mc-grid-yellow {
+      background-color: #f7f128;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    html.dark .mc-grid-yellow {
+      background-color: #17171a;
+      background-image:
+        linear-gradient(to right, rgba(247, 241, 40, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(247, 241, 40, 0.14) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .mc-display {
+      font-family: "Archivo Black", "Space Grotesk", system-ui, sans-serif;
+      font-weight: 400;
+      letter-spacing: -0.028em;
+      line-height: 0.96;
+    }
+    .mc-body {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+    }
+    .mc-mono {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.03em;
+    }
+
+    /* Calm luminous backdrop for lobby */
+    html.dark #lobbyView {
+      background: #000000;
+    }
+    html:not(.dark) #lobbyView {
+      background: #ffffff;
+    }
+
+    /* Clean white card shadows on light mode */
+    html:not(.dark) .hig-glass-card {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
+      border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+    }
+    html:not(.dark) .hig-composer-pill {
+      background: #ffffff !important;
+      border: 0.5px solid rgba(0, 0, 0, 0.12) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Focus visibility (Full Keyboard Access) */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--hig-accent);
+      outline-offset: 2px;
+    }
+
+    /* Subtle architectural dot background matching home page aesthetic */
+    .wn-dots-bg {
+      background-color: #fafafa;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.10) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    html.dark .wn-dots-bg {
+      background-color: #000000;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* iOS Liquid Glass squircle icon tiles */
+    .ios-glass-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.08),
+        0 6px 14px -4px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+    .ios-glass-icon::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 60%);
+      pointer-events: none;
+    }
+    .ios-glass-icon svg {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+    }
+    .ios-glass-green {
+      background: linear-gradient(145deg, rgba(52, 199, 89, 0.90), rgba(16, 185, 129, 0.78));
+      color: #ffffff;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.70), 0 8px 18px -6px rgba(48, 209, 88, 0.55);
+    }
+    .ios-glass-amber {
+      background: linear-gradient(145deg, rgba(255, 179, 64, 0.92), rgba(255, 122, 0, 0.80));
+      color: #ffffff;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.72), 0 8px 18px -6px rgba(255, 149, 0, 0.52);
+    }
+    .ios-glass-blue {
+      background: linear-gradient(145deg, rgba(64, 156, 255, 0.94), rgba(0, 110, 255, 0.84));
+      color: #ffffff;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.75), 0 8px 18px -6px rgba(10, 132, 255, 0.56);
+    }
+    .rules-mode-btn[data-active="true"] .ios-glass-icon {
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.2),
+        0 10px 22px -6px rgba(255, 255, 255, 0.16);
     }
 
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(142, 142, 147, 0.52); }
 
     @keyframes pulseRing {
       0% { transform: scale(0.85); opacity: 0.7; }
@@ -75,57 +336,78 @@
     .typing-dot:nth-child(2) { animation-delay: 0.15s; }
     .typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .view-enter {
+      animation: viewEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: opacity, transform;
+    }
+
     @keyframes msgIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .msg-animate { animation: msgIn 0.18s ease-out forwards; }
+    .msg-animate { animation: msgIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Respect Increase Contrast & Reduce Motion preferences */
+    @media (prefers-contrast: more) {
+      :root { --hig-separator: rgba(60, 60, 67, 0.42); }
+      html.dark { --hig-separator: rgba(255, 255, 255, 0.34); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-ring, .pulse-ring-delay, .typing-dot, .msg-animate, .view-enter, .animate-pulse {
+        animation: none !important;
+      }
+      * { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-dc-chat dark:text-slate-100 transition-colors duration-200">
+<body class="bg-white text-slate-900 dark:bg-dc-chat dark:text-slate-100 transition-colors duration-200">
   <div id="app" class="flex h-full w-full overflow-hidden relative">
 
-    <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+    <!-- Slide-Over Sidebar Backdrop (all viewports) -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-30 hidden backdrop-blur-xs"></div>
 
-    <!-- Left Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-dc-sidebar border-r border-slate-200 dark:border-dc-border transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+    <!-- Slide-Over Drawer Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-dc-sidebar border-r border-slate-200 dark:border-dc-border transform -translate-x-full transition-transform duration-200 ease-out shrink-0 shadow-2xl">
       <!-- Brand Header -->
-      <div class="h-14 px-4 flex items-center justify-between border-b border-slate-200 dark:border-dc-border shrink-0">
+      <div class="h-14 px-4 flex items-center justify-between border-b border-black/10 dark:border-dc-border shrink-0">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
           <div>
-            <div class="font-extrabold text-lg leading-none tracking-tight flex items-center gap-1.5">
-              <span><span class="text-slate-900 dark:text-white">wrong</span><span class="text-emerald-500">number</span></span>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">TEXT</span>
+            <div class="leading-none flex items-center gap-2">
+              <span class="mc-display text-[17px] tracking-[-0.03em] text-[#111111] dark:text-white">wrongnumber.</span>
+              <span class="mc-mono text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#f7f128] text-[#111111]">Live</span>
             </div>
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              <span class="w-2 h-2 rounded-full bg-dc-green inline-block"></span>
+            <div class="flex items-center gap-1.5 mc-mono text-[10px] uppercase text-black/50 dark:text-white/50 mt-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] animate-pulse inline-block"></span>
               <span id="onlineCountText">1,428 online</span>
             </div>
           </div>
         </button>
-        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-dc-input" aria-label="Close sidebar">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button id="closeSidebarBtn" type="button" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-black/50 dark:text-white/50 hover:bg-black/5 dark:hover:bg-dc-input transition-colors" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="p-3 pb-2 shrink-0">
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-dc-rail">
-          <button data-nav="chat" type="button" class="nav-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors bg-white dark:bg-dc-surface text-slate-900 dark:text-white shadow-sm">
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-dc-rail border border-black/5 dark:border-dc-border">
+          <button data-nav="chat" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors bg-white dark:bg-dc-surface text-[#111111] dark:text-white shadow-sm">
             <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
             <span>Chat</span>
           </button>
-          <button data-nav="friends" type="button" class="nav-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+          <button data-nav="friends" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
             <span>Friends</span>
-            <span id="friendsBadge" class="hidden text-[10px] px-1.5 rounded-full bg-dc-accent text-white">0</span>
+            <span id="friendsBadge" class="hidden mc-mono text-[9.5px] font-bold px-1.5 rounded-full bg-[#f7f128] text-[#111111]">0</span>
           </button>
-          <button data-nav="history" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg text-xs font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+          <button data-nav="history" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
             <i data-lucide="history" class="w-3.5 h-3.5"></i>
             <span>Logs</span>
           </button>
-          <button data-nav="deploy" type="button" class="nav-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+          <button data-nav="deploy" type="button" class="nav-tab flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-semibold transition-colors text-black/55 dark:text-white/55 hover:text-[#111111] dark:hover:text-white">
             <i data-lucide="github" class="w-3.5 h-3.5"></i>
             <span>GitHub</span>
           </button>
@@ -133,42 +415,42 @@
       </div>
 
       <!-- Scrollable Sidebar Content -->
-      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-5 mc-body">
         <!-- Connection Mode -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Matchmaking Mode</span>
+            <span class="mc-mono text-[10.5px] font-semibold uppercase text-black/50 dark:text-white/50">Matchmaking Mode</span>
           </div>
           <div class="space-y-1.5">
-            <button data-mode="instant" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition-all border-dc-accent bg-indigo-500/10 text-slate-900 dark:text-white">
+            <button data-mode="instant" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border-2 text-left transition-all border-[#111111] dark:border-white bg-black/[0.03] dark:bg-white/[0.06] text-[#111111] dark:text-white">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-dc-green shrink-0"></span>
+                <span class="w-2 h-2 rounded-full bg-[#e41df2] shrink-0"></span>
                 <div class="truncate">
-                  <div class="text-xs font-semibold">Instant Match</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Simulated global strangers</div>
+                  <div class="text-[12.5px] font-bold">Instant Match</div>
+                  <div class="text-[11px] text-black/50 dark:text-white/50 truncate">Simulated strangers</div>
                 </div>
               </div>
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-[#111111] dark:text-[#f7f128] shrink-0"></i>
             </button>
-            <button data-mode="tabs" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition-all border-slate-200 dark:border-dc-border hover:bg-slate-50 dark:hover:bg-dc-surface text-slate-700 dark:text-slate-300">
+            <button data-mode="tabs" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                <span class="w-2 h-2 rounded-full bg-[#f7f128] ring-1 ring-black/15 shrink-0"></span>
                 <div class="truncate">
-                  <div class="text-xs font-semibold">Live Multi-Tab</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Real chat across 2 open tabs</div>
+                  <div class="text-[12.5px] font-bold">Live Multi-Tab</div>
+                  <div class="text-[11px] text-black/50 dark:text-white/50 truncate">2 open browser tabs</div>
                 </div>
               </div>
-              <i data-lucide="radio" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <i data-lucide="radio" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
             </button>
-            <button data-mode="firebase" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition-all border-slate-200 dark:border-dc-border hover:bg-slate-50 dark:hover:bg-dc-surface text-slate-700 dark:text-slate-300">
+            <button data-mode="firebase" type="button" class="mode-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left transition-all border-black/10 dark:border-dc-border hover:border-black/30 text-[#111111] dark:text-slate-300">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                <span class="w-2 h-2 rounded-full bg-[#111111] dark:bg-white shrink-0"></span>
                 <div class="truncate">
-                  <div class="text-xs font-semibold">Live Global (Firebase)</div>
-                  <div id="firebaseModeSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Paste config to enable</div>
+                  <div class="text-[12.5px] font-bold">Live Global</div>
+                  <div id="firebaseModeSub" class="text-[11px] text-black/50 dark:text-white/50 truncate">Real Firebase chat</div>
                 </div>
               </div>
-              <i data-lucide="globe" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <i data-lucide="globe" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
             </button>
           </div>
         </div>
@@ -176,8 +458,8 @@
         <!-- Interests Manager -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Interests</span>
-            <button id="clearInterestsBtn" type="button" class="text-[11px] text-slate-400 hover:text-rose-400 transition-colors hidden">Clear all</button>
+            <span class="mc-mono text-[10.5px] font-semibold uppercase text-black/50 dark:text-white/50">Your Interests</span>
+            <button id="clearInterestsBtn" type="button" class="mc-mono text-[10px] uppercase font-semibold text-black/45 hover:text-[#111111] dark:hover:text-white transition-colors hidden">Clear all</button>
           </div>
 
           <form id="interestForm" class="flex gap-1.5 mb-2.5">
@@ -186,9 +468,9 @@
               type="text"
               maxlength="24"
               placeholder="Add an interest..."
-              class="flex-1 min-w-0 px-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent text-slate-900 dark:text-slate-100 placeholder-slate-400"
+              class="flex-1 min-w-0 px-3.5 py-2 text-xs rounded-full bg-black/[0.04] dark:bg-dc-rail border border-black/10 dark:border-dc-border focus:outline-none focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white placeholder-black/40"
             />
-            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors shrink-0">
+            <button type="submit" class="mc-mono px-3.5 py-2 rounded-full bg-[#111111] dark:bg-white hover:bg-[#f7f128] hover:text-[#111111] text-white dark:text-[#111111] text-[10.5px] uppercase font-bold transition-colors shrink-0">
               Add
             </button>
           </form>
@@ -221,7 +503,7 @@
         <div class="pt-1 space-y-1.5">
           <div class="flex items-center justify-between">
             <label for="genderFilterSelect" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Match Gender</label>
-            <button id="openProBadgeBtn" type="button" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 hover:bg-amber-500/25 transition-colors">PRO</button>
+            <button id="openProBadgeBtn" type="button" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors">Pro</button>
           </div>
           <select id="genderFilterSelect" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border text-slate-900 dark:text-slate-100 focus:outline-none focus:border-dc-accent">
             <option value="all">Anyone (Free)</option>
@@ -238,7 +520,7 @@
               <div class="text-xs font-medium">Match by interests</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400">Falls back to random if quiet</div>
             </div>
-            <button id="matchInterestToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-dc-accent relative transition-colors focus:outline-none">
+            <button id="matchInterestToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
@@ -248,7 +530,7 @@
               <div class="text-xs font-medium">Block spam links</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400">Masks URLs sent by strangers</div>
             </div>
-            <button id="blockLinksToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-dc-accent relative transition-colors focus:outline-none">
+            <button id="blockLinksToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
@@ -258,7 +540,7 @@
               <div class="text-xs font-medium">Sound effects</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400">Subtle chime on match &amp; reply</div>
             </div>
-            <button id="soundToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-dc-accent relative transition-colors focus:outline-none">
+            <button id="soundToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
@@ -268,7 +550,7 @@
               <div class="text-xs font-medium">Dark mode</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400">WrongNumber signature dark UI</div>
             </div>
-            <button id="themeToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-dc-accent relative transition-colors focus:outline-none">
+            <button id="themeToggle" type="button" role="switch" aria-checked="true" class="w-10 h-5 rounded-full bg-[#111111] dark:bg-[#f7f128] relative transition-colors focus:outline-none">
               <span class="toggle-knob block w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
             </button>
           </div>
@@ -314,7 +596,7 @@
       </div>
 
       <!-- User Profile Footer -->
-      <div class="p-3 border-t border-slate-200 dark:border-dc-border bg-slate-50 dark:bg-dc-rail/70 shrink-0">
+      <div class="p-3 border-t border-slate-200 dark:border-dc-border bg-slate-50 dark:bg-dc-rail shrink-0">
         <div class="flex items-center justify-between gap-2">
           <button id="openMyBioBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 transition-opacity focus:outline-none" title="View your bio page">
             <div id="userAvatar" class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-xs shrink-0 select-none">
@@ -329,7 +611,7 @@
             <i data-lucide="settings-2" class="w-4 h-4"></i>
           </button>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-200/70 dark:border-dc-border/70 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <div class="mt-2 pt-2 border-t border-slate-200 dark:border-dc-border flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <button id="openPrivacyBtn" type="button" class="hover:text-dc-accent transition-colors">Privacy &amp; Terms</button>
           <span>18+ Community Rules</span>
         </div>
@@ -337,100 +619,298 @@
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col min-w-0 bg-slate-100 dark:bg-dc-chat relative">
-      <!-- Top Bar -->
-      <header class="h-14 px-4 flex items-center justify-between border-b border-slate-200 dark:border-dc-border bg-white/80 dark:bg-dc-surface/90 backdrop-blur-md shrink-0 z-20">
+    <main class="flex-1 flex flex-col min-w-0 bg-white dark:bg-dc-chat relative">
+      <!-- Top Bar (Liquid Glass Chrome — hidden on full-bleed lobby & rules onboarding) -->
+      <header id="mainHeader" class="hig-glass-bar h-14 px-4 flex items-center justify-between border-b shrink-0 z-20">
         <div class="flex items-center gap-3 min-w-0">
-          <button id="openSidebarBtn" type="button" class="lg:hidden p-1.5 -ml-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-dc-input" aria-label="Open menu">
+          <button id="openSidebarBtn" type="button" class="hig-icon-btn -ml-1" aria-label="Open menu">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <div id="headerTitleArea" class="flex items-center gap-2.5 min-w-0">
-            <span class="font-semibold text-sm truncate">Random Text Chat</span>
+            <span class="font-semibold text-[15px] tracking-tight truncate">Random Text Chat</span>
           </div>
         </div>
 
         <div id="headerActions" class="flex items-center gap-2 shrink-0">
-          <button id="headerStartBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors">
+          <button id="headerStartBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors shadow-sm">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>Start Chatting</span>
           </button>
         </div>
       </header>
 
-      <!-- VIEW 1: LOBBY / WELCOME -->
-      <section id="lobbyView" class="flex-1 overflow-y-auto flex flex-col items-center justify-center p-5 sm:p-8">
-        <div class="w-full max-w-xl mx-auto text-center space-y-6">
-          <div class="flex justify-center">
-            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight select-none">
-              <span class="text-slate-900 dark:text-white">wrong</span><span class="text-emerald-500">number</span><span class="text-emerald-400">.</span>
+      <!-- VIEW 1: LOBBY / WELCOME (Hero only — full-screen 3D Earth globe) -->
+      <section id="lobbyView" class="mc-body flex-1 overflow-hidden block">
+        <!-- FULL-BLEED 3D GLOBE HERO (meter.com inspired) -->
+        <div class="relative w-full h-screen flex flex-col justify-between overflow-hidden bg-black">
+          <!-- Pure black backdrop with subtle horizon atmospheric glow -->
+          <div
+            class="absolute inset-0 pointer-events-none"
+            style="background: radial-gradient(ellipse 72% 48% at 50% 96%, rgba(56, 130, 246, 0.24) 0%, rgba(0, 0, 0, 0) 68%), #000000;"
+          ></div>
+
+          <!-- Interactive 3D Earth Globe (draggable with mouse/cursor) -->
+          <div id="heroGlobeWrap" class="absolute inset-0 flex items-end justify-center overflow-hidden">
+            <div id="heroGlobe" class="translate-y-[65%] sm:translate-y-[67%] cursor-grab active:cursor-grabbing"></div>
+          </div>
+
+          <!-- Subtle top/bottom vignette for effortless text contrast -->
+          <div
+            class="absolute inset-0 pointer-events-none"
+            style="background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.16) 38%, rgba(0,0,0,0.05) 68%, rgba(0,0,0,0.58) 100%);"
+          ></div>
+
+          <!-- Top Overlay Row (Wordmark + White Pill CTA) -->
+          <div class="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="mc-display text-xl sm:text-[22px] tracking-[-0.03em] text-white select-none">
+                wrongnumber.
+              </div>
+              <span class="mc-mono hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-white/90 text-[10px] font-semibold uppercase border border-white/20">
+                Free
+              </span>
             </div>
-          </div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
-            <span class="w-2 h-2 rounded-full bg-dc-green animate-pulse"></span>
-            <span>No sign-up required · Free &amp; anonymous</span>
-          </div>
-
-          <div class="space-y-3">
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Talk to strangers,<br class="hidden sm:inline" />
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400">zero clutter.</span>
-            </h1>
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-              Match instantly for 1-on-1 text conversations with people around the world who share your interests.
-            </p>
-          </div>
-
-          <!-- Lobby Interests Preview Card -->
-          <div class="bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border rounded-2xl p-4 sm:p-5 text-left shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <label for="lobbyInterestInput" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                What do you want to talk about? (Optional)
-              </label>
-              <span id="lobbyTagCount" class="text-xs text-slate-400">0 tags</span>
-            </div>
-            <form id="lobbyInterestForm" class="flex gap-2">
-              <input
-                id="lobbyInterestInput"
-                type="text"
-                maxlength="24"
-                placeholder="e.g. gaming, movies, coding, travel..."
-                class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-dc-rail border border-slate-200 dark:border-dc-border focus:outline-none focus:border-dc-accent text-slate-900 dark:text-white placeholder-slate-400"
-              />
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-dc-input hover:bg-slate-300 dark:hover:bg-dc-border text-slate-800 dark:text-white text-sm font-semibold transition-colors shrink-0">
-                Add
-              </button>
-            </form>
-            <div id="lobbyInterestChips" class="flex flex-wrap gap-1.5"></div>
-
-            <button id="startChatBigBtn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-dc-accent hover:bg-dc-accentHover active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
-              <i data-lucide="message-circle" class="w-5 h-5"></i>
-              <span>Start Text Chat</span>
+            <button type="button" onclick="document.getElementById('startChatBigBtn').click()" class="mc-mono px-5 py-2.5 rounded-full bg-white hover:bg-[#f7f128] text-[#111111] font-bold text-[11px] uppercase transition-colors shadow-sm shrink-0">
+              Start Chatting
             </button>
           </div>
 
-          <!-- Compact Feature Strip -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-            <div class="p-3.5 rounded-xl bg-white/70 dark:bg-dc-surface/60 border border-slate-200/80 dark:border-dc-border/70">
-              <div class="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">
-                <i data-lucide="hash" class="w-3.5 h-3.5 text-indigo-400"></i>
-                <span>Smart Interest Tags</span>
+          <!-- Centered Headline + Live Online Counter + Single Magenta Pill CTA (above globe horizon) -->
+          <div class="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 mt-8 sm:mt-14 mb-auto flex flex-col items-center text-center">
+            <div class="max-w-3xl space-y-5 flex flex-col items-center">
+              <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-[#e41df2] animate-pulse shrink-0"></span>
+                <span id="heroOnlineCount" class="mc-mono text-[12px] font-bold tabular-nums text-[#f7f128]">9,749</span>
+                <span class="mc-mono text-[11px] uppercase text-white/85 font-medium">strangers online now</span>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Pairs you with shared tags first, then widens to the general pool.</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-white/70 dark:bg-dc-surface/60 border border-slate-200/80 dark:border-dc-border/70">
-              <div class="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">
-                <i data-lucide="fast-forward" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span>Instant Skip (Esc)</span>
+              <h1 class="mc-display text-[2.65rem] sm:text-[3.85rem] lg:text-[4.5rem] text-white drop-shadow-[0_4px_26px_rgba(0,0,0,0.45)]">
+                Talk to strangers,<br />not bots.
+              </h1>
+              <p class="text-[15.5px] sm:text-[18px] text-white/85 max-w-lg leading-relaxed font-normal drop-shadow-[0_2px_14px_rgba(0,0,0,0.4)]">
+                Match instantly for 1-on-1 text chats with live translation across 14 languages, voice notes, images, and mini-games.
+              </p>
+              <div class="pt-1.5">
+                <button id="startChatBigBtn" type="button" class="mc-mono px-10 min-h-[52px] py-3.5 rounded-full bg-[#e41df2] hover:bg-[#f7f128] hover:text-[#111111] active:scale-[0.98] text-white font-bold text-[12.5px] uppercase shadow-xl shadow-fuchsia-600/35 hover:shadow-yellow-400/35 transition-all inline-flex items-center gap-2">
+                  <span>Start Chatting</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Press Esc twice anytime to disconnect and jump into a fresh chat.</p>
             </div>
-            <div class="p-3.5 rounded-xl bg-white/70 dark:bg-dc-surface/60 border border-slate-200/80 dark:border-dc-border/70">
-              <div class="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span>GitHub Pages Ready</span>
+          </div>
+
+          <!-- Bottom Feature/Trust Row (Center Aligned) -->
+          <div class="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-10 pb-6 sm:pb-7 flex justify-center">
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-white/90 mc-mono text-[10px] sm:text-[11px] uppercase font-semibold drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5"></i>14 Languages</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="audio-lines" class="w-3.5 h-3.5"></i>Voice &amp; Images</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>2-Player Games</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i>Zero Sign-Up</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1B: BEFORE YOU START (Home-Page Styled Setup & Rules Gate) -->
+      <section id="rulesView" class="hidden mc-body wn-dots-bg flex-1 flex-col min-h-0 overflow-hidden">
+        <div class="flex-1 overflow-y-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-6">
+        <div class="w-full max-w-[680px] mx-auto space-y-6">
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button id="rulesBackBtn" type="button" class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border text-[#111111] dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-[#111111] transition-colors" aria-label="Go back">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <h1 class="mc-display text-[1.75rem] sm:text-[2.25rem] text-[#111111] dark:text-white">Before you start</h1>
+            </div>
+            <span class="mc-display hidden sm:inline text-[15px] tracking-[-0.03em] text-[#111111] dark:text-white">wrongnumber.</span>
+          </div>
+
+          <!-- Community Rules Card -->
+          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] overflow-hidden divide-y divide-black/5 dark:divide-dc-border">
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-[#f7f128] text-[#111111] text-[10px] font-semibold uppercase">Age 18</span>
+              <span>You must be 18 or older. If you are younger, please leave.</span>
+            </div>
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[10px] font-semibold uppercase">Respect</span>
+              <span>No harassment, threats, bullying or hate.</span>
+            </div>
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">Clean</span>
+              <span>No sexual content. Do not send or ask for it.</span>
+            </div>
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">Private</span>
+              <span>No phone numbers, links or social media.</span>
+            </div>
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">No Ads</span>
+              <span>No promoting, selling or scams. Nothing illegal.</span>
+            </div>
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-[#e41df2]/10 text-[#a80fb3] dark:text-[#f06bff] text-[10px] font-semibold uppercase">Humans Only</span>
+              <span>No bots or AI agents chatting for you.</span>
+            </div>
+            <div class="px-5 py-3.5 flex items-start sm:items-center gap-3.5 text-[14.5px] text-[#111111] dark:text-slate-100">
+              <span class="mc-mono shrink-0 px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111111] dark:text-white text-[10px] font-semibold uppercase">Report</span>
+              <span>Report rule breakers. We review and ban them.</span>
+            </div>
+          </div>
+
+          <p class="mc-mono text-[11px] uppercase text-black/50 dark:text-white/50 leading-relaxed px-1">
+            Chats are deleted when they end. Reported chats are saved so we can review them.
+          </p>
+
+          <!-- MATCHMAKING MODE Card (3-Column Editorial Tile Selector) -->
+          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Matchmaking Mode</div>
+              <span class="mc-mono text-[10px] uppercase text-black/40 dark:text-white/40">Choose 1</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" data-rules-mode="instant" class="rules-mode-btn group flex flex-col justify-between gap-4 p-4 rounded-2xl border-2 border-[#111111] bg-[#111111] text-white text-left transition-all">
+                <div class="flex items-center justify-between w-full">
+                  <span class="mode-icon w-10 h-10 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M13.2 2.4a.8.8 0 0 0-1.35-.35l-7.5 8.1a.8.8 0 0 0 .59 1.35h5.2l-.96 10.1a.8.8 0 0 0 1.36.64l7.6-8.3a.8.8 0 0 0-.59-1.34h-5.25l.9-10.2Z"/>
+                    </svg>
+                  </span>
+                  <span class="mode-check w-5 h-5 rounded-full bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0">
+                    <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                  </span>
+                </div>
+                <div>
+                  <div class="text-[14.5px] font-bold leading-tight">Instant Match</div>
+                  <div class="mode-sub text-[12px] text-white/65 mt-0.5 leading-snug">Simulated strangers</div>
+                </div>
+              </button>
+
+              <button type="button" data-rules-mode="tabs" class="rules-mode-btn group flex flex-col justify-between gap-4 p-4 rounded-2xl border border-black/10 dark:border-dc-border bg-[#fafafa] dark:bg-dc-input text-[#111111] dark:text-white text-left transition-all hover:border-black/30 dark:hover:border-white/30">
+                <div class="flex items-center justify-between w-full">
+                  <span class="mode-icon w-10 h-10 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="13" height="11" rx="2.5" fill="currentColor" fill-opacity="0.18"/>
+                      <rect x="8" y="9" width="13" height="11" rx="2.5" fill="currentColor" fill-opacity="0.12"/>
+                      <path d="M11 13h7"/>
+                      <path d="M11 16h4"/>
+                    </svg>
+                  </span>
+                  <span class="mode-check w-5 h-5 rounded-full border border-black/20 dark:border-white/25 flex items-center justify-center shrink-0">
+                    <i data-lucide="check" class="w-3 h-3 stroke-[3] opacity-0"></i>
+                  </span>
+                </div>
+                <div>
+                  <div class="text-[14.5px] font-bold leading-tight">Live Multi-Tab</div>
+                  <div class="mode-sub text-[12px] text-black/55 dark:text-white/55 mt-0.5 leading-snug">2 open browser tabs</div>
+                </div>
+              </button>
+
+              <button type="button" data-rules-mode="firebase" class="rules-mode-btn group flex flex-col justify-between gap-4 p-4 rounded-2xl border border-black/10 dark:border-dc-border bg-[#fafafa] dark:bg-dc-input text-[#111111] dark:text-white text-left transition-all hover:border-black/30 dark:hover:border-white/30">
+                <div class="flex items-center justify-between w-full">
+                  <span class="mode-icon w-10 h-10 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.25" fill="currentColor" fill-opacity="0.16"/>
+                      <path d="M3.2 9.5h17.6M3.2 14.5h17.6"/>
+                      <ellipse cx="12" cy="12" rx="4.2" ry="9.25"/>
+                    </svg>
+                  </span>
+                  <span class="mode-check w-5 h-5 rounded-full border border-black/20 dark:border-white/25 flex items-center justify-center shrink-0">
+                    <i data-lucide="check" class="w-3 h-3 stroke-[3] opacity-0"></i>
+                  </span>
+                </div>
+                <div>
+                  <div class="text-[14.5px] font-bold leading-tight">Live Global</div>
+                  <div class="mode-sub text-[12px] text-black/55 dark:text-white/55 mt-0.5 leading-snug">Real Firebase chat</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- YOUR INTERESTS + POPULAR TAGS Card -->
+          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Your Interests</div>
+              <button id="rulesClearTagsBtn" type="button" class="mc-mono text-[10.5px] uppercase font-semibold text-black/45 dark:text-white/45 hover:text-[#111111] dark:hover:text-white transition-colors">Clear all</button>
+            </div>
+
+            <form id="rulesInterestForm" class="flex gap-2">
+              <input id="rulesInterestInput" type="text" maxlength="24" placeholder="Add an interest..." class="flex-1 min-w-0 px-4 py-2.5 min-h-[44px] text-[14.5px] rounded-full bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border focus:outline-none focus:border-[#111111] dark:focus:border-white text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40" />
+              <button type="submit" class="mc-mono px-5 min-h-[44px] rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#e41df2] hover:text-white text-[11px] font-semibold uppercase transition-colors shrink-0">Add</button>
+            </form>
+
+            <div id="rulesInterestChips" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
+
+            <div class="space-y-2 pt-1">
+              <div class="mc-mono text-[10px] uppercase text-black/45 dark:text-white/45">Popular tags</div>
+              <div id="rulesPopularTags" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Match by interests toggle -->
+            <div class="pt-3 border-t border-black/5 dark:border-dc-border flex items-center justify-between gap-4">
+              <div>
+                <div class="text-[14.5px] font-bold text-[#111111] dark:text-white">Match by interests</div>
+                <div class="text-[12.5px] text-black/55 dark:text-white/55">Falls back to random if quiet</div>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Static single-file design with a built-in guide to deploy on GitHub.</p>
+              <button id="rulesMatchInterestToggle" type="button" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-[#111111] dark:bg-[#e41df2] relative transition-colors focus:outline-none shrink-0">
+                <span class="toggle-knob block w-5 h-5 rounded-full bg-white shadow transform translate-x-[22px] transition-transform"></span>
+              </button>
             </div>
+          </div>
+
+          <!-- MATCH REGION + MATCH GENDER Card -->
+          <div class="bg-white dark:bg-dc-surface rounded-3xl border border-black/10 dark:border-dc-border shadow-[0_2px_16px_rgba(0,0,0,0.03)] p-5 space-y-4">
+            <div class="mc-mono text-[11px] font-semibold uppercase text-black/55 dark:text-white/55">Who do you want to meet?</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <div class="space-y-1.5">
+                <label for="rulesRegionSelect" class="mc-mono block text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55 h-5 leading-5">Match Region</label>
+                <select id="rulesRegionSelect" class="w-full h-[44px] px-3.5 py-0 text-[14px] font-medium rounded-2xl bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border text-[#111111] dark:text-white focus:outline-none focus:border-[#111111] dark:focus:border-white">
+                  <option value="all">Anywhere (Global)</option>
+                  <option value="Bangladesh">Bangladesh</option>
+                  <option value="United States">United States</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Canada">Canada</option>
+                  <option value="India">India</option>
+                  <option value="Netherlands">Netherlands</option>
+                  <option value="Japan">Japan</option>
+                  <option value="Brazil">Brazil</option>
+                </select>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between h-5">
+                  <label for="rulesGenderSelect" class="mc-mono text-[10.5px] font-semibold uppercase text-black/55 dark:text-white/55">Match Gender</label>
+                  <button type="button" onclick="document.getElementById('openProBadgeBtn').click()" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111]">Pro</button>
+                </div>
+                <select id="rulesGenderSelect" class="w-full h-[44px] px-3.5 py-0 text-[14px] font-medium rounded-2xl bg-black/[0.04] dark:bg-dc-input border border-black/10 dark:border-dc-border text-[#111111] dark:text-white focus:outline-none focus:border-[#111111] dark:focus:border-white">
+                  <option value="all">Anyone (Free)</option>
+                  <option value="Female">Female (Pro 🔒)</option>
+                  <option value="Male">Male (Pro 🔒)</option>
+                  <option value="Non-binary">Non-binary (Pro 🔒)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        </div>
+
+        <!-- Sticky Bottom Bar: Always-visible 18+ checkbox + Primary CTA -->
+        <div class="shrink-0 border-t border-black/10 dark:border-dc-border bg-white/90 dark:bg-[#141416] backdrop-blur-xl px-4 sm:px-8 py-3.5" style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom));">
+          <div class="w-full max-w-[680px] mx-auto space-y-2.5">
+            <label class="flex items-center gap-3 cursor-pointer select-none px-1">
+              <input id="rulesAgreeCheckbox" type="checkbox" class="w-5 h-5 rounded accent-[#e41df2] shrink-0 cursor-pointer" />
+              <span class="text-[13.5px] sm:text-[14px] text-[#111111] dark:text-slate-100 leading-snug">
+                I am <strong>18 or older</strong> and agree to the rules,
+                <button type="button" onclick="event.preventDefault(); document.getElementById('openPrivacyBtn').click();" class="text-[#111111] dark:text-white underline underline-offset-2 font-semibold">Terms</button>
+                and
+                <button type="button" onclick="event.preventDefault(); document.getElementById('openPrivacyBtn').click();" class="text-[#111111] dark:text-white underline underline-offset-2 font-semibold">Privacy Policy</button>.
+              </span>
+            </label>
+
+            <button id="rulesStartChatBtn" type="button" disabled class="mc-mono w-full min-h-[50px] py-3 px-6 rounded-full bg-[#e41df2] enabled:hover:bg-[#f7f128] enabled:hover:text-[#111111] text-white font-bold text-[12.5px] uppercase transition-all disabled:opacity-35 disabled:cursor-not-allowed active:scale-[0.99] shadow-lg shadow-fuchsia-600/20 flex items-center justify-center gap-2">
+              <span>Start Chatting</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
       </section>
@@ -449,7 +929,7 @@
           Matching you with someone online right now.
         </p>
         <div class="flex items-center gap-2.5">
-          <button id="widenSearchBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-dc-accent/15 hover:bg-dc-accent/25 text-indigo-500 dark:text-indigo-300 text-sm font-semibold transition-colors">
+          <button id="widenSearchBtn" type="button" class="hidden px-4 py-2.5 rounded-full bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 dark:text-sky-300 text-sm font-semibold transition-colors">
             Widen to global pool
           </button>
           <button id="cancelSearchBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-dc-surface hover:bg-slate-300 dark:hover:bg-dc-input text-sm font-semibold transition-colors">
@@ -459,9 +939,9 @@
       </section>
 
       <!-- VIEW 3: ACTIVE CHAT -->
-      <section id="chatView" class="hidden flex-1 flex-col min-h-0">
+      <section id="chatView" class="hidden mc-body wn-dots-bg flex-1 flex-col min-h-0">
         <!-- Collapsible 2-Player Mini-Games Drawer -->
-        <div id="gameDrawer" class="hidden border-b border-slate-200 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar/95 px-4 sm:px-6 py-3 shrink-0">
+        <div id="gameDrawer" class="hidden border-b border-slate-200 dark:border-dc-border bg-white/95 dark:bg-dc-sidebar px-4 sm:px-6 py-3 shrink-0">
           <div class="max-w-lg mx-auto space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-dc-rail">
@@ -500,93 +980,108 @@
         </div>
 
         <!-- Messages Container -->
-        <div id="messagesList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3"></div>
+        <div id="messagesList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-2.5 w-full max-w-4xl mx-auto"></div>
 
         <!-- Typing Indicator -->
-        <div id="typingIndicator" class="hidden px-4 sm:px-6 py-1.5 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 shrink-0">
-          <div class="flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 typing-dot"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 typing-dot"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 typing-dot"></span>
+        <div id="typingIndicator" class="hidden w-full max-w-4xl mx-auto px-4 sm:px-6 py-2 text-xs text-black/55 dark:text-white/60 flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] typing-dot"></span>
           </div>
-          <span id="typingText">Stranger is typing...</span>
+          <span id="typingText" class="mc-mono text-[10.5px] uppercase font-medium">Stranger is typing...</span>
         </div>
 
         <!-- Disconnected Banner -->
-        <div id="disconnectedBar" class="hidden mx-4 sm:mx-6 mb-3 p-3.5 rounded-xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300" id="disconnectedText">
+        <div id="disconnectedBar" class="hidden w-full max-w-[calc(56rem-2rem)] mx-auto mb-3 px-4 py-3.5 rounded-3xl bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="text-[13.5px] font-medium text-[#111111] dark:text-white" id="disconnectedText">
             The conversation has ended.
           </div>
           <div class="flex items-center gap-2">
-            <button id="saveLogBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-dc-input hover:bg-slate-200 dark:hover:bg-dc-border text-xs font-semibold transition-colors">
+            <button id="saveLogBtn" type="button" class="mc-mono px-3.5 py-2 rounded-full bg-black/5 dark:bg-dc-input hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] text-[10.5px] uppercase font-bold transition-colors">
               Copy Log
             </button>
-            <button id="newMatchBtn" type="button" class="px-4 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors">
-              New Stranger (Enter)
+            <button id="newMatchBtn" type="button" class="mc-mono px-4 py-2 rounded-full bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-[10.5px] uppercase font-bold transition-colors shadow-sm">
+              New Stranger →
             </button>
           </div>
         </div>
 
-        <!-- Bottom Composer -->
-        <div class="p-3 sm:p-4 border-t border-slate-200 dark:border-dc-border bg-white dark:bg-dc-surface shrink-0 relative">
+        <!-- Bottom Composer (Mobbin / Messages-inspired Pill Dock) -->
+        <div class="hig-composer-shell px-3 sm:px-5 pt-2.5 shrink-0 relative">
+          <!-- Plus Action Menu Popover (WrongNumber Branded) -->
+          <div id="composerMenuPopover" class="hidden absolute bottom-[74px] left-3 sm:left-6 z-30 w-64 p-2 rounded-3xl bg-white dark:bg-dc-sidebar border border-black/10 dark:border-dc-border shadow-2xl shadow-black/12 space-y-0.5 mc-body">
+            <div class="mc-mono text-[9.5px] uppercase font-semibold text-black/40 dark:text-white/40 px-3 pt-1.5 pb-1">Quick Actions</div>
+            <button id="imageUploadBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+              <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="image" class="w-4 h-4"></i></span>
+              <span>Send Image</span>
+            </button>
+            <button id="voiceTypeBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+              <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="mic" class="w-4 h-4"></i></span>
+              <span>Voice Typing</span>
+            </button>
+            <button id="translateDraftBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+              <span class="w-8 h-8 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="languages" class="w-4 h-4"></i></span>
+              <span>Translate Draft</span>
+            </button>
+            <div class="my-1.5 border-t border-black/8 dark:border-dc-border mx-2"></div>
+            <button id="icebreakerBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+              <span class="w-8 h-8 rounded-xl bg-[#111111] dark:bg-white text-[#f7f128] dark:text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+              <span>Icebreaker Question</span>
+            </button>
+            <button id="topicDropBtn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13.5px] font-semibold text-[#111111] dark:text-white hover:bg-black/[0.05] dark:hover:bg-dc-input transition-colors text-left group">
+              <span class="w-8 h-8 rounded-xl bg-[#111111] dark:bg-white text-[#f7f128] dark:text-[#111111] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="dices" class="w-4 h-4"></i></span>
+              <span>Would You Rather</span>
+            </button>
+          </div>
+
           <!-- Emoji Picker Popover -->
-          <div id="emojiPopover" class="hidden absolute bottom-20 right-4 sm:right-16 z-30 w-64 p-2.5 rounded-2xl bg-white dark:bg-dc-sidebar border border-slate-200 dark:border-dc-border shadow-xl">
+          <div id="emojiPopover" class="hidden absolute bottom-[74px] right-4 sm:right-16 z-30 w-64 p-2.5 rounded-2xl bg-white/95 dark:bg-dc-sidebar backdrop-blur-xl border border-slate-200 dark:border-dc-border shadow-2xl shadow-black/10">
             <div class="text-[11px] font-semibold text-slate-400 mb-2 px-1">Quick Emojis</div>
             <div id="emojiGrid" class="grid grid-cols-8 gap-1"></div>
           </div>
 
           <!-- Voice Recording Banner -->
-          <div id="recordingBar" class="hidden mb-2 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-between gap-2 text-xs">
+          <div id="recordingBar" class="hidden mb-2 px-3 py-2 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-between gap-2 text-xs max-w-4xl mx-auto">
             <div class="flex items-center gap-2 text-rose-500 dark:text-rose-400 font-semibold">
               <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
               <span id="recordingTimer">Recording 0:00</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="cancelRecordBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-dc-input text-slate-700 dark:text-slate-200 font-semibold hover:opacity-85">Cancel</button>
-              <button id="sendRecordBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-semibold">Send Voice</button>
+              <button id="cancelRecordBtn" type="button" class="px-3 py-1 rounded-full bg-slate-200 dark:bg-dc-input text-slate-700 dark:text-slate-200 font-semibold hover:opacity-85">Cancel</button>
+              <button id="sendRecordBtn" type="button" class="px-3.5 py-1 rounded-full bg-dc-danger hover:bg-dc-dangerHover text-white font-semibold">Send Voice</button>
             </div>
           </div>
 
           <input id="imageInput" type="file" accept="image/*" class="hidden" />
-          <form id="messageForm" class="flex items-center gap-2">
-            <button id="skipBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-semibold text-xs sm:text-sm transition-colors shrink-0 flex items-center gap-1.5" title="Press Esc twice to skip">
-              <i data-lucide="skip-forward" class="w-4 h-4"></i>
-              <span id="skipBtnLabel">Skip</span>
+          <form id="messageForm" class="flex items-center gap-1.5 sm:gap-2 max-w-4xl mx-auto">
+            <button id="skipBtn" type="button" class="mc-mono min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-full bg-[#111111] hover:bg-[#f7f128] text-white hover:text-[#111111] dark:bg-white dark:text-[#111111] dark:hover:bg-[#f7f128] font-bold text-[11px] uppercase transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-sm" title="Press Esc twice to skip" aria-label="Skip stranger">
+              <i data-lucide="skip-forward" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              <span id="skipBtnLabel" class="hidden sm:inline">Skip</span>
             </button>
 
-            <div class="flex-1 flex items-center bg-slate-100 dark:bg-dc-input rounded-xl px-3 border border-transparent focus-within:border-dc-accent transition-colors min-w-0">
+            <button id="composerMenuBtn" type="button" class="w-[44px] h-[44px] rounded-full bg-white hover:bg-[#f7f128] dark:bg-dc-input dark:hover:bg-[#f7f128] text-[#111111] dark:text-white dark:hover:text-[#111111] transition-all shrink-0 flex items-center justify-center border border-black/12 dark:border-dc-border active:scale-95 shadow-xs" title="More actions" aria-label="More actions" aria-expanded="false">
+              <i data-lucide="plus" class="w-5 h-5 stroke-[2.25]"></i>
+            </button>
+
+            <div class="hig-composer-pill flex-1 flex items-center pl-4 pr-1.5 gap-0.5 transition-all min-w-0">
               <input
                 id="messageInput"
                 type="text"
                 autocomplete="off"
-                placeholder="Type a message..."
-                class="flex-1 min-w-0 py-2.5 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+                placeholder="Message"
+                class="flex-1 min-w-0 py-2.5 bg-transparent text-[15px] text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40 focus:outline-none"
               />
-              <button id="imageUploadBtn" type="button" class="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Send image">
-                <i data-lucide="image" class="w-4 h-4"></i>
+              <button id="voiceRecordBtn" type="button" class="hig-icon-btn" title="Record voice message" aria-label="Record voice message">
+                <i data-lucide="audio-lines" class="w-[18px] h-[18px]"></i>
               </button>
-              <button id="voiceRecordBtn" type="button" class="p-1.5 text-slate-400 hover:text-rose-400 transition-colors" title="Record voice message">
-                <i data-lucide="audio-lines" class="w-4 h-4"></i>
-              </button>
-              <button id="voiceTypeBtn" type="button" class="p-1.5 text-slate-400 hover:text-amber-400 transition-colors" title="Voice typing (speech-to-text)">
-                <i data-lucide="mic" class="w-4 h-4"></i>
-              </button>
-              <button id="translateDraftBtn" type="button" class="p-1.5 text-slate-400 hover:text-sky-400 transition-colors" title="Translate your typed message">
-                <i data-lucide="languages" class="w-4 h-4"></i>
-              </button>
-              <button id="icebreakerBtn" type="button" class="p-1.5 text-slate-400 hover:text-indigo-400 transition-colors" title="Insert icebreaker question">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-              </button>
-              <button id="topicDropBtn" type="button" class="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Drop a Would-You-Rather topic">
-                <i data-lucide="dices" class="w-4 h-4"></i>
-              </button>
-              <button id="emojiToggleBtn" type="button" class="p-1.5 text-slate-400 hover:text-amber-400 transition-colors" title="Add emoji">
-                <i data-lucide="smile" class="w-4 h-4"></i>
+              <button id="emojiToggleBtn" type="button" class="hig-icon-btn" title="Add emoji" aria-label="Add emoji">
+                <i data-lucide="smile" class="w-[18px] h-[18px]"></i>
               </button>
             </div>
 
-            <button id="sendBtn" type="submit" class="p-2.5 rounded-xl bg-dc-accent hover:bg-dc-accentHover text-white transition-colors shrink-0 disabled:opacity-40" aria-label="Send message">
-              <i data-lucide="send" class="w-4 h-4"></i>
+            <button id="sendBtn" type="submit" class="w-[44px] h-[44px] rounded-full bg-[#f7f128] hover:bg-[#111111] hover:text-white active:scale-95 text-[#111111] transition-all shrink-0 flex items-center justify-center shadow-md shadow-yellow-400/30 disabled:opacity-40" aria-label="Send message">
+              <i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.5]"></i>
             </button>
           </form>
         </div>
@@ -700,7 +1195,7 @@
               </div>
 
               <!-- About / Bio -->
-              <div class="p-4 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200/70 dark:border-dc-border/70 space-y-1.5 mb-4">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200 dark:border-dc-border space-y-1.5 mb-4">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">About</div>
                 <p id="bioText" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap break-words"></p>
               </div>
@@ -857,7 +1352,7 @@
       <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
         Random matching with <strong>Anyone</strong> is always free. Upgrade to Pro to unlock single-gender filtering and priority matching.
       </p>
-      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200/70 dark:border-dc-border/70 space-y-2 text-xs">
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-dc-rail border border-slate-200 dark:border-dc-border space-y-2 text-xs">
         <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i><span>Single-gender match filter (Female / Male / Non-binary)</span></div>
         <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i><span>Priority matchmaking queue</span></div>
         <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i><span>Ad-free experience &amp; Pro profile badge</span></div>
@@ -874,7 +1369,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
     (function () {
@@ -1088,7 +1583,7 @@
         translateLang: 'en',
         autoTranslate: false,
         translationCache: {},
-        darkMode: true,
+        darkMode: false,
         onlineCount: 1428,
         // Chat session
         sessionId: null,
@@ -1394,13 +1889,13 @@
         btn.setAttribute('aria-checked', String(checked));
         const knob = btn.querySelector('.toggle-knob');
         if (checked) {
-          btn.classList.remove('bg-slate-300', 'dark:bg-dc-input');
-          btn.classList.add('bg-dc-accent');
+          btn.classList.remove('bg-slate-300', 'bg-black/20', 'bg-dc-accent', 'dark:bg-dc-input');
+          btn.classList.add('bg-[#111111]', 'dark:bg-[#f7f128]');
           knob.classList.add('translate-x-5');
           knob.classList.remove('translate-x-0.5');
         } else {
-          btn.classList.remove('bg-dc-accent');
-          btn.classList.add('bg-slate-300', 'dark:bg-dc-input');
+          btn.classList.remove('bg-dc-accent', 'bg-[#111111]', 'dark:bg-[#f7f128]');
+          btn.classList.add('bg-black/20', 'dark:bg-dc-input');
           knob.classList.remove('translate-x-5');
           knob.classList.add('translate-x-0.5');
         }
@@ -1442,30 +1937,30 @@
 
       function renderInterests() {
         els.clearInterestsBtn.classList.toggle('hidden', state.interests.length === 0);
-        els.lobbyTagCount.textContent = `${state.interests.length} ${state.interests.length === 1 ? 'tag' : 'tags'}`;
+        if (els.lobbyTagCount) els.lobbyTagCount.textContent = `${state.interests.length} ${state.interests.length === 1 ? 'tag' : 'tags'}`;
 
         if (state.interests.length === 0) {
           const emptyHtml = `<span class="text-[11px] text-slate-400 italic">No tags yet — matching with anyone</span>`;
           els.activeInterests.innerHTML = emptyHtml;
-          els.lobbyInterestChips.innerHTML = emptyHtml;
+          if (els.lobbyInterestChips) els.lobbyInterestChips.innerHTML = emptyHtml;
         } else {
           const chipsHtml = state.interests.map(tag => `
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-medium">
+            <span class="mc-mono inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[10.5px] font-semibold">
               <span>#${escapeHtml(tag)}</span>
-              <button data-remove-tag="${escapeHtml(tag)}" type="button" class="hover:text-rose-400 focus:outline-none" aria-label="Remove ${escapeHtml(tag)}">&times;</button>
+              <button data-remove-tag="${escapeHtml(tag)}" type="button" class="hover:text-[#f7f128] focus:outline-none" aria-label="Remove ${escapeHtml(tag)}">&times;</button>
             </span>
           `).join('');
           els.activeInterests.innerHTML = chipsHtml;
-          els.lobbyInterestChips.innerHTML = chipsHtml;
+          if (els.lobbyInterestChips) els.lobbyInterestChips.innerHTML = chipsHtml;
         }
 
         els.popularInterests.innerHTML = POPULAR_TAGS.map(tag => {
           const active = state.interests.includes(tag);
           return `
-            <button data-toggle-tag="${tag}" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            <button data-toggle-tag="${tag}" type="button" class="mc-mono px-2.5 py-1 rounded-full text-[10.5px] font-semibold border transition-colors ${
               active
-                ? 'bg-dc-accent text-white'
-                : 'bg-slate-100 dark:bg-dc-rail text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-dc-surface'
+                ? 'bg-[#f7f128] border-[#e8e21a] text-[#111111]'
+                : 'bg-black/[0.03] dark:bg-dc-rail border-black/10 dark:border-dc-border text-[#111111] dark:text-slate-300 hover:border-[#111111] dark:hover:border-white'
             }">
               +${tag}
             </button>
@@ -1473,10 +1968,57 @@
         }).join('');
       }
 
+      function renderRulesInterests() {
+        const chipWrap = $('rulesInterestChips');
+        const popWrap = $('rulesPopularTags');
+        if (chipWrap) {
+          chipWrap.innerHTML = state.interests.map(tag => `
+            <span class="mc-mono inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[11px] font-semibold">
+              #${escapeHtml(tag)}
+              <button type="button" data-remove-tag="${escapeHtml(tag)}" class="hover:opacity-70" aria-label="Remove ${escapeHtml(tag)}">&times;</button>
+            </span>
+          `).join('');
+          chipWrap.querySelectorAll('[data-remove-tag]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              removeInterest(btn.dataset.removeTag);
+              renderRulesInterests();
+            });
+          });
+        }
+        if (popWrap) {
+          const popular = ['gaming', 'music', 'movies', 'tech', 'travel', 'anime', 'coding', 'books'];
+          popWrap.innerHTML = popular.map(tag => {
+            const active = state.interests.includes(tag);
+            return `<button type="button" data-pop-tag="${tag}" class="mc-mono px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${
+              active
+                ? 'bg-[#f7f128] border-[#e8e21a] text-[#111111]'
+                : 'bg-black/[0.03] dark:bg-dc-input border-black/10 dark:border-dc-border text-[#111111] dark:text-slate-200 hover:border-[#111111] dark:hover:border-white'
+            }">+${tag}</button>`;
+          }).join('');
+          popWrap.querySelectorAll('[data-pop-tag]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const t = btn.dataset.popTag;
+              if (state.interests.includes(t)) removeInterest(t);
+              else addInterest(t);
+              renderRulesInterests();
+            });
+          });
+        }
+      }
+
       // ---------- Navigation & Views ----------
       function setView(viewName) {
         state.view = viewName;
         els.lobbyView.classList.toggle('hidden', viewName !== 'lobby');
+        const rulesEl = $('rulesView');
+        if (rulesEl) {
+          rulesEl.classList.toggle('hidden', viewName !== 'rules');
+          rulesEl.classList.toggle('flex', viewName === 'rules');
+        }
+        const mainHeader = $('mainHeader');
+        if (mainHeader) {
+          mainHeader.classList.toggle('hidden', viewName === 'lobby' || viewName === 'rules');
+        }
         els.searchingView.classList.toggle('hidden', viewName !== 'searching');
         els.searchingView.classList.toggle('flex', viewName === 'searching');
         els.chatView.classList.toggle('hidden', viewName !== 'chat');
@@ -1501,6 +2043,25 @@
         renderHeader();
         if (viewName === 'friends') renderFriends();
         if (viewName === 'history') renderHistory();
+        if (viewName === 'rules') renderRulesInterests();
+
+        // Smooth page transition when switching views
+        const viewMap = {
+          lobby: els.lobbyView,
+          rules: rulesEl,
+          searching: els.searchingView,
+          chat: els.chatView,
+          friends: els.friendsView,
+          deploy: els.deployView,
+          bio: els.bioView,
+          history: els.historyView
+        };
+        const activeEl = viewMap[viewName];
+        if (activeEl) {
+          activeEl.classList.remove('view-enter');
+          void activeEl.offsetWidth;
+          activeEl.classList.add('view-enter');
+        }
         closeSidebar();
       }
 
@@ -1508,39 +2069,36 @@
         if (state.view === 'chat' && state.stranger) {
           const isFriend = state.friends.some(f => f.name === state.stranger.name);
           const sharedHtml = state.sharedTags.length
-            ? `<span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 text-[11px] font-medium truncate">Shared: ${state.sharedTags.map(t => '#' + escapeHtml(t)).join(', ')}</span>`
+            ? `<span class="mc-mono hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f7f128] text-[#111111] text-[10px] font-bold truncate">${state.sharedTags.map(t => '#' + escapeHtml(t)).join(', ')}</span>`
             : '';
           els.headerTitleArea.innerHTML = `
-            <button id="viewStrangerBioHeaderBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 transition-opacity focus:outline-none" title="View user's bio page">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background:${state.stranger.color}">
+            <button id="viewStrangerBioHeaderBtn" type="button" class="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white hover:bg-black/[0.04] dark:bg-dc-input dark:hover:bg-dc-border border border-black/10 dark:border-dc-border transition-all min-w-0 text-left shadow-xs" title="View user's bio page">
+              <div class="relative w-7 h-7 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-xs" style="background:${state.stranger.color}">
                 ${escapeHtml(state.stranger.name[0].toUpperCase())}
+                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${state.connected ? 'bg-[#e41df2]' : 'bg-slate-400'} ring-2 ring-white dark:ring-dc-surface"></span>
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-semibold text-sm truncate underline decoration-dotted underline-offset-2">${escapeHtml(state.stranger.name)}</span>
-                  <span class="w-2 h-2 rounded-full ${state.connected ? 'bg-dc-green' : 'bg-slate-400'} shrink-0"></span>
-                  ${sharedHtml}
-                </div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  ${state.connected ? (state.mode === 'tabs' ? 'Live Tab Peer · Click for bio' : 'Connected · ' + escapeHtml(state.stranger.country) + ' · Click for bio') : 'Disconnected'}
-                </div>
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span class="font-bold text-[13px] truncate text-[#111111] dark:text-white">${escapeHtml(state.stranger.name)}</span>
+                <span class="mc-mono hidden sm:inline text-[10px] uppercase text-black/50 dark:text-white/50 truncate">· ${state.connected ? (state.mode === 'tabs' ? 'Live Peer' : escapeHtml(state.stranger.country)) : 'Offline'}</span>
+                ${sharedHtml}
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-black/40 dark:text-white/40 shrink-0"></i>
               </div>
             </button>
           `;
           els.headerActions.innerHTML = `
-            <button id="toggleGamesHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 hover:bg-indigo-500/25 transition-colors" title="Play 2-player mini-games">
-              <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>
+            <button id="toggleGamesHeaderBtn" type="button" class="mc-mono w-9 h-9 sm:w-auto sm:h-9 sm:px-3.5 rounded-full inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase bg-[#f7f128] text-[#111111] hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] transition-colors" title="Play 2-player mini-games" aria-label="Games">
+              <i data-lucide="gamepad-2" class="w-4 h-4"></i>
               <span class="hidden sm:inline">Games</span>
             </button>
-            <button id="addFriendHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            <button id="addFriendHeaderBtn" type="button" class="mc-mono w-9 h-9 sm:w-auto sm:h-9 sm:px-3.5 rounded-full inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase transition-colors border ${
               isFriend
-                ? 'bg-emerald-500/15 text-emerald-500'
-                : 'bg-slate-100 dark:bg-dc-input hover:bg-slate-200 dark:hover:bg-dc-border text-slate-700 dark:text-slate-200'
-            }">
-              <i data-lucide="${isFriend ? 'user-check' : 'user-plus'}" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">${isFriend ? 'Friend' : 'Add Friend'}</span>
+                ? 'bg-[#111111] border-[#111111] text-[#f7f128]'
+                : 'bg-white dark:bg-dc-input border-black/10 dark:border-dc-border hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] text-[#111111] dark:text-white'
+            }" aria-label="${isFriend ? 'Friend' : 'Add Friend'}">
+              <i data-lucide="${isFriend ? 'user-check' : 'user-plus'}" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">${isFriend ? 'Friend' : 'Add'}</span>
             </button>
-            <button id="reportHeaderBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Report stranger">
+            <button id="reportHeaderBtn" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-white dark:bg-dc-input border border-black/10 dark:border-dc-border text-black/50 dark:text-white/50 hover:text-[#111111] hover:bg-[#f7f128] hover:border-[#e8e21a] transition-colors" title="Report stranger" aria-label="Report stranger">
               <i data-lucide="flag" class="w-4 h-4"></i>
             </button>
           `;
@@ -1559,15 +2117,15 @@
             bio: 'User Profile & Bio',
             history: 'Recent Chat Logs'
           };
-          els.headerTitleArea.innerHTML = `<span class="font-semibold text-sm truncate">${titles[state.view] || 'WrongNumber'}</span>`;
+          els.headerTitleArea.innerHTML = `<span class="font-semibold text-[15px] tracking-tight truncate">${titles[state.view] || 'WrongNumber'}</span>`;
           els.headerActions.innerHTML = `
-            <button id="headerQuickStartBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors">
+            <button id="headerQuickStartBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors shadow-sm">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span>Start Chatting</span>
             </button>
           `;
           lucide.createIcons();
-          $('headerQuickStartBtn').addEventListener('click', startMatching);
+          $('headerQuickStartBtn').addEventListener('click', () => setView('rules'));
         }
       }
 
@@ -1913,14 +2471,17 @@
 
       function updateSkipButton() {
         if (!state.connected) {
-          els.skipBtnLabel.textContent = 'New';
-          els.skipBtn.className = 'px-3.5 py-2.5 rounded-xl bg-dc-accent hover:bg-dc-accentHover text-white font-semibold text-xs sm:text-sm transition-colors shrink-0 flex items-center gap-1.5';
+          els.skipBtn.classList.add('hidden');
         } else if (state.skipArmed) {
+          els.skipBtn.classList.remove('hidden');
           els.skipBtnLabel.textContent = 'Really?';
-          els.skipBtn.className = 'px-3.5 py-2.5 rounded-xl bg-dc-danger hover:bg-dc-dangerHover text-white font-semibold text-xs sm:text-sm transition-colors shrink-0 flex items-center gap-1.5';
+          els.skipBtnLabel.classList.remove('hidden');
+          els.skipBtn.className = 'mc-mono min-h-[44px] px-3.5 sm:px-4 rounded-full bg-[#111111] hover:bg-black text-white font-bold text-[11px] uppercase transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-md ring-2 ring-[#f7f128]';
         } else {
+          els.skipBtn.classList.remove('hidden');
           els.skipBtnLabel.textContent = 'Skip';
-          els.skipBtn.className = 'px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-semibold text-xs sm:text-sm transition-colors shrink-0 flex items-center gap-1.5';
+          els.skipBtnLabel.className = 'hidden sm:inline';
+          els.skipBtn.className = 'mc-mono min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-full bg-[#111111] hover:bg-[#f7f128] text-white hover:text-[#111111] dark:bg-white dark:text-[#111111] dark:hover:bg-[#f7f128] font-bold text-[11px] uppercase transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-sm';
         }
       }
 
@@ -1946,7 +2507,7 @@
       function appendSystemMessage(text) {
         const el = document.createElement('div');
         el.className = 'flex justify-center my-2 msg-animate';
-        el.innerHTML = `<span class="px-3 py-1 rounded-full bg-slate-200/80 dark:bg-dc-surface text-[11px] font-medium text-slate-600 dark:text-slate-400 text-center">${escapeHtml(text)}</span>`;
+        el.innerHTML = `<span class="mc-mono inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-dc-surface border border-black/10 dark:border-dc-border text-[10px] sm:text-[10.5px] uppercase font-semibold text-black/65 dark:text-white/70 text-center shadow-xs max-w-[92%]"><span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] shrink-0"></span><span>${escapeHtml(text)}</span></span>`;
         els.messagesList.appendChild(el);
         els.messagesList.scrollTop = els.messagesList.scrollHeight;
       }
@@ -2004,34 +2565,51 @@
         const now = new Date();
         const isMe = sender === 'me';
         const author = isMe ? state.nickname : (state.stranger ? state.stranger.name : 'Stranger');
-        const color = isMe ? state.avatarColor : (state.stranger ? state.stranger.color : '#23a55a');
+        const color = isMe ? state.avatarColor : (state.stranger ? state.stranger.color : '#34c759');
+        const safeText = text ? escapeHtml((!isMe && state.blockLinks) ? text.replace(/https?:\/\/\S+/gi, '[link hidden for safety]') : text) : '';
+        const prevMsg = state.messages[state.messages.length - 1];
+        const sameSenderAsPrev = prevMsg && prevMsg.sender === sender;
         state.messages.push({ sender, author, text: text || (media ? '[' + media.type + ']' : ''), time: formatTime(now) });
 
+        // Remove previous "Delivered" label so only the latest outgoing bubble shows it
+        if (isMe) {
+          els.messagesList.querySelectorAll('.msg-delivered-label').forEach((el) => el.remove());
+        }
+
+        // Hide previous incoming avatar in a consecutive group so avatar appears on the last bubble
+        if (!isMe && sameSenderAsPrev) {
+          const prevRows = els.messagesList.querySelectorAll('[data-sender="them"]');
+          const lastPrev = prevRows[prevRows.length - 1];
+          const prevAvatar = lastPrev && lastPrev.querySelector('.msg-avatar');
+          if (prevAvatar) prevAvatar.classList.add('invisible');
+        }
+
         const row = document.createElement('div');
-        row.className = 'flex items-start gap-3 msg-animate group hover:bg-slate-200/40 dark:hover:bg-dc-surface/40 px-2.5 py-1.5 rounded-xl transition-colors';
+        row.dataset.sender = isMe ? 'me' : 'them';
+        row.className = `flex items-end gap-2 msg-animate group ${isMe ? 'justify-end' : 'justify-start'} ${sameSenderAsPrev ? '!mt-1' : '!mt-3'}`;
         row.dataset.rawText = text;
         row.innerHTML = `
-          <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0 mt-0.5 select-none" style="background:${color}">
+          ${!isMe ? `<div class="msg-avatar w-7 h-7 rounded-full flex items-center justify-center text-white font-semibold text-[11px] shrink-0 mb-0.5 select-none shadow-sm" style="background:${color}" title="${escapeHtml(author)}">
             ${escapeHtml(author[0].toUpperCase())}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-baseline justify-between gap-2">
-              <div class="flex items-baseline gap-2">
-                <span class="text-xs font-bold ${isMe ? 'text-indigo-600 dark:text-indigo-400' : 'text-emerald-600 dark:text-emerald-400'}">${escapeHtml(author)}</span>
-                <span class="text-[10px] text-slate-400">${formatTime(now)}</span>
+          </div>` : ''}
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[78%] sm:max-w-[65%]">
+            ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
+            <div class="flex items-center gap-1.5 ${isMe ? 'flex-row-reverse' : ''}">
+              ${text ? `<div class="${isMe ? 'hig-bubble-out' : 'hig-bubble-in'} px-4 py-2.5 text-[15px] leading-[1.42] break-words whitespace-pre-wrap">${safeText}</div>` : ''}
+              <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                <button type="button" data-react="👍" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-dc-input hover:scale-110 transition-transform" aria-label="React thumbs up">👍</button>
+                <button type="button" data-react="❤️" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-dc-input hover:scale-110 transition-transform" aria-label="React heart">❤️</button>
+                <button type="button" data-react="😂" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-dc-input hover:scale-110 transition-transform" aria-label="React laugh">😂</button>
               </div>
-              <button type="button" class="msg-translate-btn opacity-70 group-hover:opacity-100 text-[11px] font-medium text-sky-500 hover:underline transition-opacity">Translate</button>
             </div>
-            ${text ? `<p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed break-words whitespace-pre-wrap mt-0.5">${escapeHtml((!isMe && state.blockLinks) ? text.replace(/https?:\/\/\S+/gi, '[link hidden for safety]') : text)}</p>` : ''}
-            ${media && media.type === 'image' ? `<img src="${media.dataUrl}" alt="Shared image" class="chat-img-preview max-w-[240px] sm:max-w-xs max-h-60 rounded-xl mt-1.5 border border-slate-200 dark:border-dc-border cursor-pointer object-cover" />` : ''}
-            ${media && media.type === 'audio' ? `<audio controls src="${media.dataUrl}" class="mt-1.5 h-9 max-w-[240px]"></audio>` : ''}
-            <div class="flex items-center gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button type="button" data-react="👍" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-dc-input hover:scale-110 transition-transform">👍</button>
-              <button type="button" data-react="😂" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-dc-input hover:scale-110 transition-transform">😂</button>
-              <button type="button" data-react="❤️" class="msg-react-btn text-[11px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-dc-input hover:scale-110 transition-transform">❤️</button>
-              <span class="react-counts text-[11px] text-slate-400 ml-1"></span>
+            ${media && media.type === 'image' ? `<img src="${media.dataUrl}" alt="Shared image" class="chat-img-preview max-w-[240px] sm:max-w-xs max-h-60 rounded-[20px] mt-1 border border-slate-200 dark:border-dc-border cursor-pointer object-cover shadow-sm" />` : ''}
+            ${media && media.type === 'audio' ? `<audio controls src="${media.dataUrl}" class="mt-1 h-9 max-w-[240px]"></audio>` : ''}
+            <p class="translated-box hidden mt-1.5 px-3 py-1.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[13px] text-blue-700 dark:text-sky-300 leading-relaxed break-words whitespace-pre-wrap"></p>
+            <div class="flex items-center gap-2 mt-0.5 px-1.5 ${isMe ? 'flex-row-reverse' : ''}">
+              <span class="react-counts text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
+              <button type="button" class="msg-translate-btn text-[11px] font-medium text-dc-accent hover:underline ${isMe ? 'opacity-0 group-hover:opacity-100' : 'opacity-0 group-hover:opacity-100'} focus:opacity-100 transition-opacity">Translate</button>
+              ${isMe ? `<span class="msg-delivered-label text-[10px] font-medium text-slate-400">Delivered</span>` : ''}
             </div>
-            <p class="translated-box hidden mt-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-xs text-sky-700 dark:text-sky-300 leading-relaxed break-words whitespace-pre-wrap"></p>
           </div>
         `;
         const imgEl = row.querySelector('.chat-img-preview');
@@ -2695,9 +3273,11 @@
             state.mode = btn.dataset.mode;
             document.querySelectorAll('.mode-btn').forEach(b => {
               const act = b.dataset.mode === state.mode;
-              b.classList.toggle('border-dc-accent', act);
-              b.classList.toggle('bg-indigo-500/10', act);
-              b.classList.toggle('border-slate-200', !act);
+              b.classList.toggle('border-2', act);
+              b.classList.toggle('border-[#111111]', act);
+              b.classList.toggle('dark:border-white', act);
+              b.classList.toggle('bg-black/[0.03]', act);
+              b.classList.toggle('border-black/10', !act);
               b.classList.toggle('dark:border-dc-border', !act);
             });
             const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global (Firebase) active' : 'Add Firebase config in index.html to go live' };
@@ -2711,13 +3291,13 @@
           els.interestInput.value = '';
         });
 
-        els.lobbyInterestForm.addEventListener('submit', (e) => {
+        if (els.lobbyInterestForm) els.lobbyInterestForm.addEventListener('submit', (e) => {
           e.preventDefault();
           addInterest(els.lobbyInterestInput.value);
           els.lobbyInterestInput.value = '';
         });
 
-        [els.activeInterests, els.lobbyInterestChips].forEach(container => {
+        [els.activeInterests, els.lobbyInterestChips].filter(Boolean).forEach(container => {
           container.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-remove-tag]');
             if (btn) removeInterest(btn.dataset.removeTag);
@@ -2907,7 +3487,160 @@
           savePrefs();
         });
 
-        els.startChatBigBtn.addEventListener('click', startMatching);
+      // Wire Before You Start (rulesView) controls
+      function bindRulesView() {
+        const backBtn = $('rulesBackBtn');
+        const allBtn = $('rulesRegionAllBtn');
+        const bdBtn = $('rulesRegionBdBtn');
+        const regionSel = $('rulesRegionSelect');
+        const genderSel = $('rulesGenderSelect');
+        const clearBtn = $('rulesClearTagsBtn');
+        const intForm = $('rulesInterestForm');
+        const intInput = $('rulesInterestInput');
+        const matchToggle = $('rulesMatchInterestToggle');
+        const agreeBox = $('rulesAgreeCheckbox');
+        const startBtn = $('rulesStartChatBtn');
+        if (!backBtn || !agreeBox || !startBtn) return;
+
+        backBtn.addEventListener('click', () => setView('lobby'));
+
+        // Mode cards sync (3-column editorial tile selector)
+        const syncModeBtns = () => {
+          document.querySelectorAll('.rules-mode-btn').forEach(btn => {
+            const active = btn.dataset.rulesMode === state.mode;
+            btn.className = active
+              ? 'rules-mode-btn group flex flex-col justify-between gap-4 p-4 rounded-2xl border-2 border-[#111111] dark:border-white bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-left transition-all shadow-sm'
+              : 'rules-mode-btn group flex flex-col justify-between gap-4 p-4 rounded-2xl border border-black/10 dark:border-dc-border bg-[#fafafa] dark:bg-dc-input text-[#111111] dark:text-white text-left transition-all hover:border-black/30 dark:hover:border-white/30';
+            const check = btn.querySelector('.mode-check');
+            const checkIcon = check && check.querySelector('svg, i');
+            if (check) {
+              check.className = active
+                ? 'mode-check w-5 h-5 rounded-full bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0'
+                : 'mode-check w-5 h-5 rounded-full border border-black/20 dark:border-white/25 flex items-center justify-center shrink-0';
+            }
+            if (checkIcon) checkIcon.classList.toggle('opacity-0', !active);
+            btn.dataset.active = String(active);
+            const icon = btn.querySelector('.mode-icon');
+            if (icon) {
+              icon.className = 'mode-icon w-10 h-10 rounded-xl bg-[#f7f128] text-[#111111] flex items-center justify-center shrink-0';
+            }
+            const sub = btn.querySelector('.mode-sub');
+            if (sub) {
+              sub.className = active
+                ? 'mode-sub text-[12px] text-white/65 dark:text-black/60 mt-0.5 leading-snug'
+                : 'mode-sub text-[12px] text-black/55 dark:text-white/55 mt-0.5 leading-snug';
+            }
+          });
+        };
+        document.querySelectorAll('.rules-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.rulesMode;
+            document.querySelectorAll('.mode-btn').forEach(b => {
+              const act = b.dataset.mode === state.mode;
+              b.classList.toggle('border-dc-accent', act);
+              b.classList.toggle('bg-indigo-500/10', act);
+              b.classList.toggle('border-slate-200', !act);
+              b.classList.toggle('dark:border-dc-border', !act);
+            });
+            syncModeBtns();
+            const modeLabels = { instant: 'Instant Match mode active', tabs: 'Live Multi-Tab mode active', firebase: state.fbReady ? 'Live Global (Firebase) active' : 'Add Firebase config in index.html to go live' };
+            showToast(modeLabels[state.mode] || 'Mode updated');
+          });
+        });
+        syncModeBtns();
+
+        // Region pills & dropdown sync
+        const setRegionUI = (region) => {
+          state.regionFilter = region;
+          if (els.regionFilterSelect) els.regionFilterSelect.value = region;
+          if (regionSel) regionSel.value = region;
+          const isBd = region === 'Bangladesh';
+          const isAll = region === 'all';
+          if (allBtn && bdBtn) {
+            allBtn.className = isAll
+              ? 'rules-region-btn min-h-[46px] px-3 rounded-2xl border-2 border-[#111111] dark:border-white bg-[#111111]/[0.03] dark:bg-white/[0.06] text-[#111111] dark:text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-all'
+              : 'rules-region-btn min-h-[46px] px-3 rounded-2xl border border-black/10 dark:border-dc-border bg-white dark:bg-dc-input text-[#111111] dark:text-slate-200 font-semibold text-[14px] flex items-center justify-center gap-2 hover:border-black/30 transition-all';
+            bdBtn.className = isBd
+              ? 'rules-region-btn min-h-[46px] px-3 rounded-2xl border-2 border-[#111111] dark:border-white bg-[#111111]/[0.03] dark:bg-white/[0.06] text-[#111111] dark:text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-all'
+              : 'rules-region-btn min-h-[46px] px-3 rounded-2xl border border-black/10 dark:border-dc-border bg-white dark:bg-dc-input text-[#111111] dark:text-slate-200 font-semibold text-[14px] flex items-center justify-center gap-2 hover:border-black/30 transition-all';
+          }
+          savePrefs();
+        };
+        if (allBtn) allBtn.addEventListener('click', () => setRegionUI('all'));
+        if (bdBtn) bdBtn.addEventListener('click', () => setRegionUI('Bangladesh'));
+        if (regionSel) {
+          regionSel.value = state.regionFilter || 'all';
+          regionSel.addEventListener('change', () => setRegionUI(regionSel.value));
+        }
+
+        // Gender filter dropdown sync (respects Pro modal if locked)
+        if (genderSel) {
+          genderSel.value = state.genderFilter || 'all';
+          genderSel.addEventListener('change', () => {
+            if (genderSel.value !== 'all' && !state.isPro) {
+              genderSel.value = 'all';
+              const proBtn = $('openProBadgeBtn');
+              if (proBtn) proBtn.click();
+              return;
+            }
+            state.genderFilter = genderSel.value;
+            if (els.genderFilterSelect) els.genderFilterSelect.value = genderSel.value;
+            savePrefs();
+          });
+        }
+
+        // Interests form & clear all
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.interests = [];
+            savePrefs();
+            renderInterests();
+            renderRulesInterests();
+          });
+        }
+        if (intForm && intInput) {
+          intForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            addInterest(intInput.value);
+            intInput.value = '';
+            renderRulesInterests();
+          });
+        }
+
+        // Match by interests toggle sync
+        const syncMatchToggle = () => {
+          if (!matchToggle) return;
+          matchToggle.setAttribute('aria-checked', String(state.matchByInterests));
+          matchToggle.classList.toggle('bg-[#111111]', state.matchByInterests);
+          matchToggle.classList.toggle('dark:bg-[#e41df2]', state.matchByInterests);
+          matchToggle.classList.toggle('bg-black/20', !state.matchByInterests);
+          const knob = matchToggle.querySelector('.toggle-knob');
+          if (knob) {
+            knob.classList.toggle('translate-x-[22px]', state.matchByInterests);
+            knob.classList.toggle('translate-x-0.5', !state.matchByInterests);
+          }
+        };
+        if (matchToggle) {
+          syncMatchToggle();
+          matchToggle.addEventListener('click', () => {
+            state.matchByInterests = !state.matchByInterests;
+            applyToggleUI(els.matchInterestToggle, state.matchByInterests);
+            syncMatchToggle();
+            savePrefs();
+          });
+        }
+
+        agreeBox.addEventListener('change', () => {
+          startBtn.disabled = !agreeBox.checked;
+        });
+        startBtn.addEventListener('click', () => {
+          if (!agreeBox.checked) return;
+          startMatching();
+        });
+      }
+      bindRulesView();
+
+        els.startChatBigBtn.addEventListener('click', () => setView('rules'));
         els.cancelSearchBtn.addEventListener('click', () => {
           clearTimers();
           cleanupFirebaseRefs();
@@ -3083,9 +3816,38 @@
           });
         });
 
+        // Composer "+" Action Menu popover
+        const composerMenuBtn = document.getElementById('composerMenuBtn');
+        const composerMenuPopover = document.getElementById('composerMenuPopover');
+        if (composerMenuBtn && composerMenuPopover) {
+          composerMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = composerMenuPopover.classList.toggle('hidden');
+            composerMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+            if (!isHidden) els.emojiPopover.classList.add('hidden');
+          });
+          composerMenuPopover.querySelectorAll('button').forEach((b) => {
+            b.addEventListener('click', () => {
+              composerMenuPopover.classList.add('hidden');
+              composerMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+          });
+          document.addEventListener('click', (e) => {
+            if (!composerMenuPopover.contains(e.target) && e.target !== composerMenuBtn && !composerMenuBtn.contains(e.target)) {
+              composerMenuPopover.classList.add('hidden');
+              composerMenuBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+
         // Keyboard shortcuts: Esc to skip, Enter when disconnected for new match
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            if (composerMenuPopover && !composerMenuPopover.classList.contains('hidden')) {
+              composerMenuPopover.classList.add('hidden');
+              if (composerMenuBtn) composerMenuBtn.setAttribute('aria-expanded', 'false');
+              return;
+            }
             if (!els.profileModal.classList.contains('hidden')) {
               closeModal(els.profileModal);
               return;
@@ -3122,6 +3884,154 @@
         }, 4500);
       }
 
+      // ---------- Interactive 3D Hero Globe (meter.com style — active user pins, no arcs) ----------
+      function initHeroGlobe() {
+        const container = document.getElementById('heroGlobe');
+        if (!container || typeof Globe === 'undefined') return;
+
+        // Dense global active-user pins across North America, Europe, South Asia, East Asia, South America, Africa & Oceania
+        const cities = [
+          // North America
+          [40.71, -74.01], [34.05, -118.24], [41.88, -87.63], [29.76, -95.37], [25.76, -80.19],
+          [47.61, -122.33], [37.77, -122.42], [43.65, -79.38], [45.50, -73.57], [19.43, -99.13],
+          [33.45, -112.07], [39.74, -104.99], [32.78, -96.80], [33.75, -84.39], [42.36, -71.06],
+          [38.91, -77.04], [39.95, -75.17], [44.98, -93.27], [36.16, -86.78], [29.95, -90.07],
+          [45.52, -122.68], [32.72, -117.16], [36.17, -115.14], [40.76, -111.89], [35.23, -80.84],
+          [39.10, -94.58], [38.63, -90.20], [42.33, -83.05], [39.96, -83.00], [40.44, -79.99],
+          [49.28, -123.12], [51.05, -114.07], [53.54, -113.49], [49.90, -97.14], [44.65, -63.57],
+          [30.27, -97.74], [27.95, -82.46], [28.54, -81.38], [35.47, -97.52], [35.08, -106.65],
+          // Europe
+          [51.51, -0.13], [48.86, 2.35], [52.52, 13.40], [40.42, -3.70], [41.90, 12.50],
+          [52.37, 4.90], [59.33, 18.07], [47.37, 8.54], [41.01, 28.98], [55.76, 37.62],
+          [38.72, -9.14], [53.35, -6.26], [48.21, 16.37], [52.23, 21.01], [37.98, 23.73],
+          [45.46, 9.19], [48.14, 11.58], [50.11, 8.68], [50.85, 4.35], [55.68, 12.57],
+          [59.91, 10.75], [60.17, 24.94], [50.08, 14.44], [47.50, 19.04], [44.43, 26.10],
+          [43.30, 5.37], [45.76, 4.84], [41.39, 2.17], [37.39, -5.98], [53.48, -2.24],
+          [55.95, -3.19], [59.93, 30.34], [50.45, 30.52],
+          // South & Southeast Asia (incl. Bangladesh)
+          [23.81, 90.41], [22.36, 91.78], [24.90, 91.87], [22.85, 89.54], [24.37, 88.60],
+          [22.57, 88.36], [28.61, 77.21], [19.08, 72.88], [13.08, 80.27], [12.97, 77.59],
+          [17.39, 78.49], [23.02, 72.57], [24.86, 67.01], [31.52, 74.36], [27.72, 85.32],
+          [6.93, 79.86], [1.35, 103.82], [13.76, 100.50], [3.14, 101.69], [10.82, 106.63],
+          [21.03, 105.85], [14.60, 120.98], [-6.21, 106.85],
+          // East Asia & Middle East
+          [35.68, 139.65], [34.69, 135.50], [37.57, 126.98], [31.23, 121.47], [39.90, 116.41],
+          [22.32, 114.17], [25.03, 121.57], [25.20, 55.27], [24.71, 46.68], [31.77, 35.21],
+          [35.69, 51.39], [33.89, 35.50], [29.38, 47.98], [25.29, 51.53],
+          // South America, Africa & Oceania
+          [-23.55, -46.63], [-22.91, -43.17], [-34.60, -58.38], [4.71, -74.07], [-12.05, -77.04],
+          [-33.45, -70.67], [30.04, 31.24], [6.52, 3.38], [-1.29, 36.82], [-26.20, 28.05],
+          [-33.92, 18.42], [33.57, -7.59], [-33.87, 151.21], [-37.81, 144.96], [-36.85, 174.76]
+        ];
+
+        const pins = cities.map(([lat, lng]) => ({ lat, lng, isMe: false }));
+
+        // Guess approximate location privately from timezone (zero external tracking)
+        const tzMap = {
+          'Asia/Dhaka': [23.81, 90.41],
+          'Asia/Kolkata': [22.57, 88.36],
+          'Asia/Karachi': [24.86, 67.01],
+          'Asia/Dubai': [25.20, 55.27],
+          'Asia/Tokyo': [35.68, 139.65],
+          'Asia/Seoul': [37.57, 126.98],
+          'Asia/Singapore': [1.35, 103.82],
+          'Asia/Bangkok': [13.76, 100.50],
+          'Asia/Shanghai': [31.23, 121.47],
+          'Europe/London': [51.51, -0.13],
+          'Europe/Paris': [48.86, 2.35],
+          'Europe/Berlin': [52.52, 13.40],
+          'Europe/Amsterdam': [52.37, 4.90],
+          'Europe/Madrid': [40.42, -3.70],
+          'Europe/Rome': [41.90, 12.50],
+          'Europe/Istanbul': [41.01, 28.98],
+          'America/New_York': [40.71, -74.01],
+          'America/Toronto': [43.65, -79.38],
+          'America/Chicago': [41.88, -87.63],
+          'America/Denver': [39.74, -104.99],
+          'America/Los_Angeles': [34.05, -118.24],
+          'America/Sao_Paulo': [-23.55, -46.63],
+          'Australia/Sydney': [-33.87, 151.21],
+          'Australia/Melbourne': [-37.81, 144.96]
+        };
+        const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const fallbackCoord = tzMap[userTz] || [40.71, -74.01];
+        const myPin = { lat: fallbackCoord[0], lng: fallbackCoord[1], isMe: true };
+        pins.push(myPin);
+
+        const getSize = () => Math.max(760, Math.min(window.innerWidth * 1.18, 1480));
+        const size = getSize();
+
+        const globe = Globe()(container)
+          .width(size)
+          .height(size)
+          .backgroundColor('rgba(0,0,0,0)')
+          .globeImageUrl('https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg')
+          .bumpImageUrl('https://unpkg.com/three-globe@2.45.7/example/img/earth-topology.png')
+          .showAtmosphere(true)
+          .atmosphereColor('#4da6ff')
+          .atmosphereAltitude(0.18)
+          .htmlElementsData(pins)
+          .htmlElement((d) => {
+            const el = document.createElement('div');
+            if (d.isMe) {
+              el.title = 'Your location';
+              el.style.width = '11px';
+              el.style.height = '11px';
+              el.style.borderRadius = '9999px';
+              el.style.background = '#e41df2';
+              el.style.border = '2px solid #ffffff';
+              el.style.boxShadow = '0 0 0 5px rgba(228,29,242,0.32), 0 0 16px rgba(228,29,242,0.95)';
+            } else {
+              el.style.width = '7px';
+              el.style.height = '7px';
+              el.style.borderRadius = '9999px';
+              el.style.background = '#f7f128';
+              el.style.border = '1.75px solid #f7f128';
+              el.style.boxShadow = '0 0 10px rgba(247,241,40,0.85)';
+            }
+            return el;
+          });
+
+        // Start centered gently near the user's region so their pink dot is visible
+        globe.pointOfView({ lat: Math.max(12, Math.min(38, myPin.lat)), lng: myPin.lng, altitude: 1.92 }, 0);
+
+        // Upgrade to exact coordinates if the user allows browser geolocation
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              myPin.lat = pos.coords.latitude;
+              myPin.lng = pos.coords.longitude;
+              globe.htmlElementsData([...pins]);
+              globe.pointOfView({ lat: Math.max(12, Math.min(40, myPin.lat)), lng: myPin.lng, altitude: 1.92 }, 900);
+            },
+            () => { /* Keep private timezone fallback silently */ },
+            { timeout: 6000, maximumAge: 600000 }
+          );
+        }
+        const controls = globe.controls();
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.28;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.enableRotate = true;
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+
+        window.addEventListener('resize', () => {
+          const s = getSize();
+          globe.width(s).height(s);
+        });
+
+        // Keep hero online counter synced with realistic drift around 9,749
+        let heroOnline = 9749;
+        const heroOnlineEl = document.getElementById('heroOnlineCount');
+        setInterval(() => {
+          if (!heroOnlineEl) return;
+          heroOnline = Math.max(8200, heroOnline + (Math.floor(Math.random() * 19) - 9));
+          heroOnlineEl.textContent = heroOnline.toLocaleString();
+        }, 3200);
+      }
+
       // ---------- Init ----------
       function init() {
         loadPrefs();
@@ -3136,6 +4046,7 @@
         bindEvents();
         setView('lobby');
         lucide.createIcons();
+        initHeroGlobe();
       }
 
       init();
