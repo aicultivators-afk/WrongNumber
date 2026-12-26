@@ -524,7 +524,7 @@
             </div>
             <div class="flex items-center gap-1.5 mc-mono text-[10px] uppercase text-black/50 dark:text-white/50 mt-1">
               <span class="w-1.5 h-1.5 rounded-full bg-[#e41df2] animate-pulse inline-block"></span>
-              <span id="onlineCountText">1,428 online</span>
+              <span id="onlineCountText">— online</span>
             </div>
           </div>
         </button>
@@ -817,7 +817,7 @@
             <div class="max-w-5xl space-y-5 sm:space-y-6 flex flex-col items-center">
               <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-[#e41df2] animate-pulse shrink-0"></span>
-                <span id="heroOnlineCount" class="mc-mono text-[12px] font-bold tabular-nums text-[#f7f128]">9,749</span>
+                <span id="heroOnlineCount" class="mc-mono text-[12px] font-bold tabular-nums text-[#f7f128]">—</span>
                 <span class="mc-mono text-[11px] uppercase text-white/85 font-medium">strangers online now</span>
               </div>
               <h1 class="mc-display text-[clamp(2.65rem,6.4vw,6.75rem)] leading-[1.03] tracking-[-0.036em] text-white drop-shadow-[0_4px_26px_rgba(0,0,0,0.45)]">
@@ -1737,7 +1737,7 @@
         autoTranslate: false,
         translationCache: {},
         darkMode: false,
-        onlineCount: 1428,
+        onlineCount: 0,
         // Chat session
         sessionId: null,
         sessionSaved: false,
@@ -2632,6 +2632,62 @@
         }
       }
 
+      function updateOnlineCountUI(count) {
+        const safeCount = Math.max(0, Number(count) || 0);
+        state.onlineCount = safeCount;
+        const formatted = safeCount.toLocaleString();
+        if (els.onlineCountText) {
+          els.onlineCountText.textContent = `${formatted} online`;
+        }
+        const heroEl = document.getElementById('heroOnlineCount');
+        if (heroEl) {
+          heroEl.textContent = formatted;
+        }
+      }
+
+      function startGlobalOnlinePresence() {
+        if (!state.fbDb || !state.tabId || state._globalPresenceStarted) return;
+        state._globalPresenceStarted = true;
+        try {
+          const onlineRoot = state.fbDb.ref('online');
+          const myOnlineRef = onlineRoot.child(state.tabId);
+          const connectedRef = state.fbDb.ref('.info/connected');
+          let heartbeat = null;
+
+          const writeHeartbeat = () => {
+            if (!firebase.database || !firebase.database.ServerValue) return;
+            myOnlineRef.set(firebase.database.ServerValue.TIMESTAMP).catch(() => {});
+          };
+
+          connectedRef.on('value', (snap) => {
+            if (snap.val() === true) {
+              myOnlineRef.onDisconnect().remove().catch(() => {});
+              writeHeartbeat();
+              if (!heartbeat) heartbeat = setInterval(writeHeartbeat, 120000);
+            } else if (heartbeat) {
+              clearInterval(heartbeat);
+              heartbeat = null;
+            }
+          });
+
+          onlineRoot.on('value', (snap) => {
+            const val = snap.val();
+            if (!val || typeof val !== 'object') {
+              updateOnlineCountUI(1);
+              return;
+            }
+            const cutoff = Date.now() - 10 * 60 * 1000;
+            let count = 0;
+            Object.values(val).forEach((ts) => {
+              if (typeof ts === 'number' && ts >= cutoff) count++;
+            });
+            updateOnlineCountUI(Math.max(1, count));
+          }, () => {
+            // Permission denied until database.rules.json is republished
+          });
+        } catch (_) {}
+      }
+
       // ---------- Firebase Live Global & Local Matchmaking ----------
       function setupFirebase() {
         if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL || typeof firebase === 'undefined') {
@@ -2646,6 +2702,7 @@
               if (cred && cred.user && cred.user.uid) state.tabId = cred.user.uid;
               state.fbReady = true;
               if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Anyone worldwide';
+              startGlobalOnlinePresence();
             }).catch(() => {
               state.fbReady = true;
               if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Enable Anon Auth';
@@ -2653,6 +2710,7 @@
           } else {
             state.fbReady = true;
             if (els.firebaseModeSub) els.firebaseModeSub.textContent = 'Anyone worldwide';
+            startGlobalOnlinePresence();
           }
         } catch (_) {
           state.fbReady = false;
@@ -5374,13 +5432,6 @@
             startMatching();
           }
         });
-
-        // Subtle live online counter drift
-        setInterval(() => {
-          const delta = Math.floor(Math.random() * 9) - 4;
-          state.onlineCount = Math.max(850, state.onlineCount + delta);
-          els.onlineCountText.textContent = `${state.onlineCount.toLocaleString()} online`;
-        }, 4500);
       }
 
       // ---------- Interactive 3D Hero Globe (meter.com style — active user pins, no arcs) ----------
@@ -5526,15 +5577,6 @@
           const s = getSize();
           globe.width(s).height(s);
         });
-
-        // Keep hero online counter synced with realistic drift around 9,749
-        let heroOnline = 9749;
-        const heroOnlineEl = document.getElementById('heroOnlineCount');
-        setInterval(() => {
-          if (!heroOnlineEl) return;
-          heroOnline = Math.max(8200, heroOnline + (Math.floor(Math.random() * 19) - 9));
-          heroOnlineEl.textContent = heroOnline.toLocaleString();
-        }, 3200);
       }
 
       // ---------- Init ----------
