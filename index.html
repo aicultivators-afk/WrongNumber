@@ -1713,6 +1713,7 @@
         skipArmed: false,
         messages: [],
         friends: [],
+        blockedUsers: [],
         activeFriendChatId: null,
         tabId: 'usr_' + Math.random().toString(36).slice(2, 10),
         fbDb: null,
@@ -1782,7 +1783,10 @@
           if (saved.translateLang) state.translateLang = saved.translateLang;
           if (typeof saved.autoTranslate === 'boolean') state.autoTranslate = saved.autoTranslate;
           if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
-          if (Array.isArray(saved.friends)) state.friends = saved.friends;
+          if (Array.isArray(saved.friends)) {
+            state.friends = saved.friends.map(f => ({ ...f, status: f.status || 'accepted' }));
+          }
+          if (Array.isArray(saved.blockedUsers)) state.blockedUsers = saved.blockedUsers;
         } catch (_) {}
       }
 
@@ -1806,7 +1810,8 @@
           translateLang: state.translateLang,
           autoTranslate: state.autoTranslate,
           darkMode: state.darkMode,
-          friends: state.friends
+          friends: state.friends,
+          blockedUsers: state.blockedUsers
         });
         try {
           localStorage.setItem('chitchat_prefs_v1', JSON.stringify(buildPayload(state.chatHistory)));
@@ -2409,7 +2414,20 @@
 
       function renderHeader() {
         if (state.view === 'chat' && state.stranger) {
-          const isFriend = state.friends.some(f => f.name === state.stranger.name);
+          const friendEntry = state.friends.find(f => f.name === state.stranger.name);
+          const friendStatus = friendEntry ? (friendEntry.status || 'accepted') : 'none';
+          const isAcceptedFriend = friendStatus === 'accepted';
+          const isPendingSent = friendStatus === 'pending_sent';
+          const isPendingIn = friendStatus === 'pending_incoming';
+          const friendBtnCls = isAcceptedFriend
+            ? 'bg-[#111111] border-[#111111] text-[#f7f128]'
+            : (isPendingIn
+              ? 'bg-[#e41df2] border-[#e41df2] text-white'
+              : (isPendingSent
+                ? 'bg-[#f7f128]/30 border-[#e8e21a] text-[#111111] dark:text-[#f7f128]'
+                : 'bg-white dark:bg-dc-input border-black/10 dark:border-dc-border hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] text-[#111111] dark:text-white'));
+          const friendBtnIcon = isAcceptedFriend ? 'user-check' : (isPendingSent ? 'clock' : 'user-plus');
+          const friendBtnLabel = isAcceptedFriend ? 'Friend' : (isPendingIn ? 'Accept' : (isPendingSent ? 'Pending' : 'Add'));
           const sharedHtml = state.sharedTags.length
             ? `<span class="mc-mono hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f7f128] text-[#111111] text-[10px] font-bold truncate">${state.sharedTags.map(t => '#' + escapeHtml(t)).join(', ')}</span>`
             : '';
@@ -2437,13 +2455,9 @@
               <i data-lucide="gamepad-2" class="w-4 h-4"></i>
               <span class="hidden sm:inline">Games</span>
             </button>
-            <button id="addFriendHeaderBtn" type="button" class="mc-mono w-9 h-9 sm:w-auto sm:h-9 sm:px-3.5 rounded-full inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase transition-colors border ${
-              isFriend
-                ? 'bg-[#111111] border-[#111111] text-[#f7f128]'
-                : 'bg-white dark:bg-dc-input border-black/10 dark:border-dc-border hover:bg-[#111111] hover:text-white dark:hover:bg-white dark:hover:text-[#111111] text-[#111111] dark:text-white'
-            }" aria-label="${isFriend ? 'Friend' : 'Add Friend'}">
-              <i data-lucide="${isFriend ? 'user-check' : 'user-plus'}" class="w-4 h-4"></i>
-              <span class="hidden sm:inline">${isFriend ? 'Friend' : 'Add'}</span>
+            <button id="addFriendHeaderBtn" type="button" class="mc-mono w-9 h-9 sm:w-auto sm:h-9 sm:px-3.5 rounded-full inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase transition-colors border ${friendBtnCls}" aria-label="${friendBtnLabel}">
+              <i data-lucide="${friendBtnIcon}" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">${friendBtnLabel}</span>
             </button>
             <button id="reportHeaderBtn" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-white dark:bg-dc-input border border-black/10 dark:border-dc-border text-black/50 dark:text-white/50 hover:text-[#111111] hover:bg-[#f7f128] hover:border-[#e8e21a] transition-colors" title="Report stranger" aria-label="Report stranger">
               <i data-lucide="flag" class="w-4 h-4"></i>
@@ -3895,14 +3909,63 @@
         }, delay);
       }
 
-      // ---------- Friends ----------
+      // ---------- Friends (Facebook-style requests + block/remove) ----------
+      function isUserBlocked(name) {
+        if (!name) return false;
+        const target = name.trim().toLowerCase();
+        return state.blockedUsers.some(u => (u.name || '').trim().toLowerCase() === target);
+      }
+
+      function blockUserRecord(profile) {
+        if (!profile || !profile.name) return;
+        const target = profile.name.trim().toLowerCase();
+        const removed = state.friends.filter(f => (f.name || '').trim().toLowerCase() === target);
+        removed.forEach(r => { if (state.activeFriendId === r.id) state.activeFriendId = null; });
+        state.friends = state.friends.filter(f => (f.name || '').trim().toLowerCase() !== target);
+        if (!isUserBlocked(profile.name)) {
+          state.blockedUsers.unshift({
+            id: 'blk_' + Date.now(),
+            name: profile.name,
+            color: profile.color || '#5865f2',
+            avatarUrl: profile.avatarUrl || '',
+            country: profile.country || 'Online',
+            blockedAt: new Date().toLocaleDateString()
+          });
+        }
+        savePrefs();
+        updateFriendsBadge();
+        renderHeader();
+        if (state.connected && state.stranger && state.stranger.name.trim().toLowerCase() === target) {
+          endSession(`You blocked ${profile.name}.`);
+        }
+        showToast(`Blocked ${profile.name}`);
+      }
+
       function toggleFriend() {
         if (!state.stranger) return;
+        if (isUserBlocked(state.stranger.name)) {
+          showToast(`${state.stranger.name} is blocked. Unblock them in Friends first.`);
+          return;
+        }
         const idx = state.friends.findIndex(f => f.name === state.stranger.name);
         if (idx >= 0) {
-          if (state.activeFriendId === state.friends[idx].id) state.activeFriendId = null;
-          state.friends.splice(idx, 1);
-          showToast(`Removed ${state.stranger.name} from Friends`);
+          const entry = state.friends[idx];
+          const st = entry.status || 'accepted';
+          if (st === 'pending_incoming') {
+            entry.status = 'accepted';
+            entry.acceptedAt = new Date().toLocaleDateString();
+            entry.messages = serializeMessagesForFriend(state.messages);
+            entry.reactions = { ...state.messageReactions };
+            state.activeFriendId = entry.id;
+            showToast(`Accepted ${state.stranger.name}'s friend request!`);
+          } else if (st === 'pending_sent') {
+            state.friends.splice(idx, 1);
+            showToast(`Canceled friend request to ${state.stranger.name}`);
+          } else {
+            if (state.activeFriendId === entry.id) state.activeFriendId = null;
+            state.friends.splice(idx, 1);
+            showToast(`Removed ${state.stranger.name} from Friends`);
+          }
         } else {
           const newId = 'fr_' + Date.now();
           state.friends.unshift({
@@ -3914,12 +3977,12 @@
             bio: state.stranger.bio || 'No bio added yet.',
             tags: state.sharedTags.length ? state.sharedTags : (state.stranger.tags || []),
             addedAt: new Date().toLocaleDateString(),
+            status: 'pending_sent',
             messages: serializeMessagesForFriend(state.messages),
             reactions: { ...state.messageReactions },
             lastMessageAt: Date.now()
           });
-          state.activeFriendId = newId;
-          showToast(`Added ${state.stranger.name} to Friends!`);
+          showToast(`Friend request sent to ${state.stranger.name} — inbox unlocks once accepted`);
         }
         savePrefs();
         updateFriendsBadge();
@@ -3927,51 +3990,102 @@
       }
 
       function updateFriendsBadge() {
-        els.friendsBadge.textContent = String(state.friends.length);
-        els.friendsBadge.classList.toggle('hidden', state.friends.length === 0);
+        const incomingCount = state.friends.filter(f => f.status === 'pending_incoming').length;
+        const acceptedCount = state.friends.filter(f => (f.status || 'accepted') === 'accepted').length;
+        const badgeCount = incomingCount > 0 ? incomingCount : acceptedCount;
+        els.friendsBadge.textContent = String(badgeCount);
+        els.friendsBadge.classList.toggle('hidden', badgeCount === 0);
       }
 
       function renderFriends() {
-        if (state.friends.length === 0) {
+        const incoming = state.friends.filter(f => f.status === 'pending_incoming');
+        const sent = state.friends.filter(f => f.status === 'pending_sent');
+        const accepted = state.friends.filter(f => (f.status || 'accepted') === 'accepted');
+        const blocked = state.blockedUsers || [];
+
+        if (incoming.length === 0 && sent.length === 0 && accepted.length === 0 && blocked.length === 0) {
           els.friendsListContainer.innerHTML = `
             <div class="p-8 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border text-center space-y-2">
               <div class="w-10 h-10 rounded-full bg-indigo-500/15 text-indigo-400 flex items-center justify-center mx-auto">
                 <i data-lucide="users" class="w-5 h-5"></i>
               </div>
               <div class="font-semibold text-sm">No friends saved yet</div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Click "Add Friend" during any random chat to keep in touch.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tap "Add" during any random chat to send a friend request. Inbox messaging unlocks once accepted.</p>
             </div>
           `;
           lucide.createIcons();
           return;
         }
 
-        els.friendsListContainer.innerHTML = state.friends.map(f => `
-          <div class="p-3.5 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
+        const renderAvatarRow = (f, subText, actionsHtml) => `
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
               <div class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shrink-0" style="background:${f.color}">
                 ${getAvatarInnerHtml(f.name, f.avatarUrl)}
               </div>
               <div class="min-w-0">
                 <div class="font-semibold text-sm truncate">${escapeHtml(f.name)}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  ${escapeHtml(f.country)} · ${(f.tags || []).slice(0, 3).map(t => '#' + escapeHtml(t)).join(' ')}
-                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${subText}</div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button data-bio-friend="${f.id}" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-dc-input hover:bg-slate-200 dark:hover:bg-dc-border text-xs font-semibold transition-colors">
-                Bio
-              </button>
-              <button data-chat-friend="${f.id}" type="button" class="px-3 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors">
-                Message
-              </button>
-              <button data-remove-friend="${f.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Remove friend">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
+            <div class="flex items-center gap-1.5 shrink-0">${actionsHtml}</div>
           </div>
-        `).join('');
+        `;
+
+        let html = '';
+
+        if (incoming.length > 0) {
+          html += `<div class="space-y-2">
+            <div class="mc-mono text-[10.5px] font-bold uppercase text-[#a80fb3] dark:text-[#f7f128]">Friend Requests (${incoming.length})</div>
+            ${incoming.map(f => renderAvatarRow(
+              f,
+              `Sent you a request · ${escapeHtml(f.country)}`,
+              `<button data-accept-friend="${f.id}" type="button" class="px-3 py-1.5 rounded-lg bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-bold transition-colors">Accept</button>
+               <button data-decline-friend="${f.id}" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-dc-input hover:bg-slate-200 dark:hover:bg-dc-border text-xs font-semibold transition-colors">Decline</button>
+               <button data-block-friend="${f.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors" title="Block user"><i data-lucide="ban" class="w-4 h-4"></i></button>`
+            )).join('')}
+          </div>`;
+        }
+
+        if (sent.length > 0) {
+          html += `<div class="space-y-2 pt-2">
+            <div class="mc-mono text-[10.5px] font-bold uppercase text-black/50 dark:text-white/50">Pending Requests (${sent.length})</div>
+            ${sent.map(f => renderAvatarRow(
+              f,
+              `Waiting for acceptance · Messaging locked`,
+              `<span class="px-2.5 py-1.5 rounded-lg bg-black/[0.05] dark:bg-white/[0.08] text-slate-500 dark:text-slate-400 text-[11px] font-semibold select-none">Pending</span>
+               <button data-cancel-friend="${f.id}" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-dc-input hover:text-rose-500 text-xs font-semibold transition-colors">Cancel</button>
+               <button data-block-friend="${f.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors" title="Block user"><i data-lucide="ban" class="w-4 h-4"></i></button>`
+            )).join('')}
+          </div>`;
+        }
+
+        if (accepted.length > 0) {
+          html += `<div class="space-y-2 pt-2">
+            <div class="mc-mono text-[10.5px] font-bold uppercase text-black/50 dark:text-white/50">Friends (${accepted.length})</div>
+            ${accepted.map(f => renderAvatarRow(
+              f,
+              `${escapeHtml(f.country)} · ${(f.tags || []).slice(0, 3).map(t => '#' + escapeHtml(t)).join(' ')}`,
+              `<button data-bio-friend="${f.id}" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-dc-input hover:bg-slate-200 dark:hover:bg-dc-border text-xs font-semibold transition-colors">Bio</button>
+               <button data-chat-friend="${f.id}" type="button" class="px-3 py-1.5 rounded-lg bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors">Message</button>
+               <button data-block-friend="${f.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors" title="Block user"><i data-lucide="ban" class="w-4 h-4"></i></button>
+               <button data-remove-friend="${f.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Remove friend"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+            )).join('')}
+          </div>`;
+        }
+
+        if (blocked.length > 0) {
+          html += `<div class="space-y-2 pt-3 border-t border-slate-200 dark:border-dc-border">
+            <div class="mc-mono text-[10.5px] font-bold uppercase text-rose-500">Blocked Users (${blocked.length})</div>
+            ${blocked.map(u => renderAvatarRow(
+              u,
+              `Blocked · Cannot message or send requests`,
+              `<button data-unblock-user="${u.id}" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-dc-input hover:bg-slate-200 dark:hover:bg-dc-border text-xs font-semibold transition-colors">Unblock</button>`
+            )).join('')}
+          </div>`;
+        }
+
+        els.friendsListContainer.innerHTML = html;
         lucide.createIcons();
       }
 
@@ -4048,44 +4162,90 @@
           lucide.createIcons();
           $('bioEditSelfBtn').addEventListener('click', openEditProfileModal);
         } else {
-          const isFriend = state.friends.some(f => f.name === profile.name);
+          const blocked = isUserBlocked(profile.name);
+          const friendEntry = state.friends.find(f => f.name === profile.name);
+          const st = friendEntry ? (friendEntry.status || 'accepted') : 'none';
+          const btnLabel = st === 'accepted' ? 'Remove Friend' : (st === 'pending_incoming' ? 'Accept Request' : (st === 'pending_sent' ? 'Pending · Cancel' : 'Send Request'));
+          const btnIcon = st === 'accepted' ? 'user-check' : (st === 'pending_sent' ? 'clock' : 'user-plus');
+          const btnCls = st === 'accepted'
+            ? 'bg-[#111111] text-[#f7f128]'
+            : (st === 'pending_incoming'
+              ? 'bg-[#e41df2] text-white'
+              : (st === 'pending_sent'
+                ? 'bg-[#f7f128]/30 text-[#111111] dark:text-[#f7f128] border border-[#e8e21a]'
+                : 'bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111]'));
           els.bioActions.innerHTML = `
-            <button id="bioToggleFriendBtn" type="button" class="mc-mono px-4 py-2 rounded-full text-[11px] uppercase font-bold transition-colors flex items-center gap-1.5 shadow-sm ${
-              isFriend ? 'bg-[#111111] text-[#f7f128]' : 'bg-[#f7f128] hover:bg-[#111111] hover:text-white text-[#111111]'
-            }">
-              <i data-lucide="${isFriend ? 'user-check' : 'user-plus'}" class="w-3.5 h-3.5"></i>
-              <span>${isFriend ? 'Saved Friend' : 'Add Friend'}</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              ${!blocked ? `
+                <button id="bioToggleFriendBtn" type="button" class="mc-mono px-4 py-2 rounded-full text-[11px] uppercase font-bold transition-colors flex items-center gap-1.5 shadow-sm ${btnCls}">
+                  <i data-lucide="${btnIcon}" class="w-3.5 h-3.5"></i>
+                  <span>${btnLabel}</span>
+                </button>
+              ` : ''}
+              <button id="bioBlockBtn" type="button" class="mc-mono px-3.5 py-2 rounded-full text-[11px] uppercase font-bold transition-colors flex items-center gap-1.5 border ${
+                blocked
+                  ? 'bg-slate-200 dark:bg-dc-input border-black/15 text-[#111111] dark:text-white'
+                  : 'bg-white dark:bg-dc-input border-rose-500/35 text-rose-500 hover:bg-rose-500 hover:text-white'
+              }">
+                <i data-lucide="${blocked ? 'unlock' : 'ban'}" class="w-3.5 h-3.5"></i>
+                <span>${blocked ? 'Unblock' : 'Block'}</span>
+              </button>
+            </div>
           `;
           lucide.createIcons();
-          $('bioToggleFriendBtn').addEventListener('click', () => {
-            const idx = state.friends.findIndex(f => f.name === profile.name);
-            if (idx >= 0) {
-              if (state.activeFriendId === state.friends[idx].id) state.activeFriendId = null;
-              state.friends.splice(idx, 1);
-              showToast(`Removed ${profile.name} from Friends`);
+          const tBtn = $('bioToggleFriendBtn');
+          if (tBtn) {
+            tBtn.addEventListener('click', () => {
+              const idx = state.friends.findIndex(f => f.name === profile.name);
+              if (idx >= 0) {
+                const entry = state.friends[idx];
+                const curSt = entry.status || 'accepted';
+                if (curSt === 'pending_incoming') {
+                  entry.status = 'accepted';
+                  entry.acceptedAt = new Date().toLocaleDateString();
+                  showToast(`Accepted ${profile.name}'s friend request!`);
+                } else if (curSt === 'pending_sent') {
+                  state.friends.splice(idx, 1);
+                  showToast(`Canceled friend request to ${profile.name}`);
+                } else {
+                  if (state.activeFriendId === entry.id) state.activeFriendId = null;
+                  state.friends.splice(idx, 1);
+                  showToast(`Removed ${profile.name} from Friends`);
+                }
+              } else {
+                const isCurrentChat = state.stranger && state.stranger.name === profile.name;
+                const newId = 'fr_' + Date.now();
+                state.friends.unshift({
+                  id: newId,
+                  name: profile.name,
+                  color: profile.color,
+                  avatarUrl: profile.avatarUrl || '',
+                  country: profile.country || 'Online',
+                  bio: profile.bio || 'No bio added yet.',
+                  tags: profile.tags || [],
+                  addedAt: new Date().toLocaleDateString(),
+                  status: 'pending_sent',
+                  messages: isCurrentChat ? serializeMessagesForFriend(state.messages) : [],
+                  reactions: isCurrentChat ? { ...state.messageReactions } : {},
+                  lastMessageAt: isCurrentChat ? Date.now() : 0
+                });
+                showToast(`Friend request sent to ${profile.name} — inbox unlocks once accepted`);
+              }
+              savePrefs();
+              updateFriendsBadge();
+              openBioPage(profile);
+            });
+          }
+          $('bioBlockBtn').addEventListener('click', () => {
+            if (isUserBlocked(profile.name)) {
+              state.blockedUsers = state.blockedUsers.filter(u => (u.name || '').trim().toLowerCase() !== profile.name.trim().toLowerCase());
+              savePrefs();
+              showToast(`Unblocked ${profile.name}`);
+              openBioPage(profile);
             } else {
-              const isCurrentChat = state.stranger && state.stranger.name === profile.name;
-              const newId = 'fr_' + Date.now();
-              state.friends.unshift({
-                id: newId,
-                name: profile.name,
-                color: profile.color,
-                avatarUrl: profile.avatarUrl || '',
-                country: profile.country || 'Online',
-                bio: profile.bio || 'No bio added yet.',
-                tags: profile.tags || [],
-                addedAt: new Date().toLocaleDateString(),
-                messages: isCurrentChat ? serializeMessagesForFriend(state.messages) : [],
-                reactions: isCurrentChat ? { ...state.messageReactions } : {},
-                lastMessageAt: isCurrentChat ? Date.now() : 0
-              });
-              if (isCurrentChat) state.activeFriendId = newId;
-              showToast(`Added ${profile.name} to Friends!`);
+              blockUserRecord(profile);
+              openBioPage(profile);
             }
-            savePrefs();
-            updateFriendsBadge();
-            openBioPage(profile);
           });
         }
 
@@ -4900,11 +5060,67 @@
             if (friend) openBioPage({ isSelf: false, name: friend.name, color: friend.color, avatarUrl: friend.avatarUrl || '', country: friend.country, bio: friend.bio || 'No bio added yet.', tags: friend.tags || [], online: true });
             return;
           }
+          const acceptBtn = e.target.closest('[data-accept-friend]');
+          if (acceptBtn) {
+            const friend = state.friends.find(f => f.id === acceptBtn.dataset.acceptFriend);
+            if (!friend) return;
+            friend.status = 'accepted';
+            friend.acceptedAt = new Date().toLocaleDateString();
+            savePrefs();
+            updateFriendsBadge();
+            renderFriends();
+            showToast(`You are now friends with ${friend.name}! Inbox unlocked.`);
+            return;
+          }
+          const declineBtn = e.target.closest('[data-decline-friend]');
+          if (declineBtn) {
+            state.friends = state.friends.filter(f => f.id !== declineBtn.dataset.declineFriend);
+            savePrefs();
+            updateFriendsBadge();
+            renderFriends();
+            showToast('Friend request declined');
+            return;
+          }
+          const cancelBtn = e.target.closest('[data-cancel-friend]');
+          if (cancelBtn) {
+            state.friends = state.friends.filter(f => f.id !== cancelBtn.dataset.cancelFriend);
+            savePrefs();
+            updateFriendsBadge();
+            renderFriends();
+            showToast('Friend request canceled');
+            return;
+          }
+          const blockBtn = e.target.closest('[data-block-friend]');
+          if (blockBtn) {
+            const friend = state.friends.find(f => f.id === blockBtn.dataset.blockFriend);
+            if (friend) {
+              blockUserRecord(friend);
+              renderFriends();
+            }
+            return;
+          }
+          const unblockBtn = e.target.closest('[data-unblock-user]');
+          if (unblockBtn) {
+            const u = state.blockedUsers.find(x => x.id === unblockBtn.dataset.unblockUser);
+            state.blockedUsers = state.blockedUsers.filter(x => x.id !== unblockBtn.dataset.unblockUser);
+            savePrefs();
+            renderFriends();
+            showToast(u ? `Unblocked ${u.name}` : 'User unblocked');
+            return;
+          }
           const chatBtn = e.target.closest('[data-chat-friend]');
           const delBtn = e.target.closest('[data-remove-friend]');
           if (chatBtn) {
             const friend = state.friends.find(f => f.id === chatBtn.dataset.chatFriend);
             if (!friend) return;
+            if (isUserBlocked(friend.name)) {
+              showToast(`You blocked ${friend.name}. Unblock them first to message.`);
+              return;
+            }
+            if ((friend.status || 'accepted') !== 'accepted') {
+              showToast('Accept the friend request first before messaging.');
+              return;
+            }
             const matchPersona = PERSONAS.find(p => p.name === friend.name) || {
               name: friend.name,
               color: friend.color,
