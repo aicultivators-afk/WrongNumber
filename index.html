@@ -1706,6 +1706,7 @@
         // Chat session
         sessionId: null,
         sessionSaved: false,
+        activeFriendId: null,
         stranger: null,
         sharedTags: [],
         connected: false,
@@ -3089,16 +3090,42 @@
         }, delay);
       }
 
-      function connectToStranger(persona, sharedTags) {
+      function serializeMessagesForFriend(list) {
+        if (!Array.isArray(list)) return [];
+        return list.slice(-200).map(m => ({
+          id: m.id,
+          sender: m.sender === 'me' ? 'me' : 'stranger',
+          author: m.author || '',
+          text: typeof m.text === 'string' ? m.text : '',
+          time: m.time || '',
+          replyTo: sanitizeReplyTo(m.replyTo)
+        }));
+      }
+
+      function syncActiveFriendMessages() {
+        if (!state.activeFriendId) return;
+        const fr = state.friends.find(f => f.id === state.activeFriendId);
+        if (!fr) return;
+        fr.messages = serializeMessagesForFriend(state.messages);
+        fr.reactions = { ...state.messageReactions };
+        fr.lastMessageAt = Date.now();
+        savePrefs();
+      }
+
+      function connectToStranger(persona, sharedTags, friendRecord) {
         clearTimers();
+        syncActiveFriendMessages();
         saveCurrentChatToHistory();
         state.sessionId = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         state.sessionSaved = false;
+        state.activeFriendId = friendRecord ? friendRecord.id : null;
         state.lastMyMsgTs = 0;
         state.lastPeerMsgTs = 0;
         state.lastSeenSentTs = 0;
         state.peerLastSeenTs = 0;
-        state.messageReactions = {};
+        state.messageReactions = (friendRecord && friendRecord.reactions && typeof friendRecord.reactions === 'object')
+          ? JSON.parse(JSON.stringify(friendRecord.reactions))
+          : {};
         state.reactionSyncWarned = false;
         state.peerReconnecting = false;
         updateReconnectingUI();
@@ -3126,15 +3153,30 @@
         setView('chat');
         playTone('match');
 
-        const banner = state.sharedTags.length
-          ? `Connected with ${persona.name}! You both like: ${state.sharedTags.map(t => '#' + t).join(', ')}`
-          : `Connected with ${persona.name}. Say hello!`;
-        appendSystemMessage(banner);
+        const savedThread = (friendRecord && Array.isArray(friendRecord.messages)) ? friendRecord.messages : [];
+        if (savedThread.length > 0) {
+          savedThread.forEach(m => {
+            appendMessage(
+              m.sender === 'me' ? 'me' : 'stranger',
+              m.text || '',
+              null,
+              sanitizeReplyTo(m.replyTo),
+              m.id || '',
+              { timeLabel: m.time || '', restoring: true }
+            );
+          });
+          appendSystemMessage(`Continuing chat with ${persona.name}`);
+        } else {
+          const banner = state.sharedTags.length
+            ? `Connected with ${persona.name}! You both like: ${state.sharedTags.map(t => '#' + t).join(', ')}`
+            : `Connected with ${persona.name}. Say hello!`;
+          appendSystemMessage(banner);
+        }
 
         els.messageInput.focus();
 
-        // Simulated stranger opener in instant mode
-        if (state.mode === 'instant' && persona.openers) {
+        // Only send an opener on a brand-new conversation (never wipe/spam an existing friend thread)
+        if (savedThread.length === 0 && state.mode === 'instant' && persona.openers) {
           showTyping(true);
           replyTimer = setTimeout(() => {
             showTyping(false);
@@ -3148,7 +3190,9 @@
 
       function endSession(reasonText) {
         clearTimers();
+        syncActiveFriendMessages();
         saveCurrentChatToHistory();
+        state.activeFriendId = null;
         if (isLiveMode() && state.fbDb && state.fbRoomId) {
           state.fbDb.ref('rooms/' + state.fbRoomId + '/closed').set(true);
           cleanupFirebaseRefs();
@@ -3372,8 +3416,10 @@
         }
       }
 
-      function appendMessage(sender, text, media, replyTo, msgId) {
+      function appendMessage(sender, text, media, replyTo, msgId, opts) {
         const now = new Date();
+        const isRestoring = !!(opts && opts.restoring);
+        const timeStr = (opts && opts.timeLabel) ? opts.timeLabel : formatTime(now);
         const isMe = sender === 'me';
         const author = isMe ? state.nickname : (state.stranger ? state.stranger.name : 'Stranger');
         const resolvedId = msgId || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
@@ -3382,7 +3428,7 @@
         const prevMsg = state.messages[state.messages.length - 1];
         const sameSenderAsPrev = prevMsg && prevMsg.sender === sender;
         const snippetForReply = text ? text.slice(0, 120) : (media ? (media.type === 'image' ? '📷 Photo' : '🎤 Voice message') : '');
-        state.messages.push({ id: resolvedId, sender, author, text: text || (media ? '[' + media.type + ']' : ''), time: formatTime(now), replyTo: cleanReply });
+        state.messages.push({ id: resolvedId, sender, author, text: text || (media ? '[' + media.type + ']' : ''), time: timeStr, replyTo: cleanReply });
 
         // Remove previous "Delivered"/"Seen" label so only the latest outgoing bubble shows it
         if (isMe) {
@@ -3408,7 +3454,7 @@
             <div class="swipe-reply-badge absolute ${isMe ? 'right-1' : 'left-1'} top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/10 dark:bg-white/15 text-[#111111] dark:text-white flex items-center justify-center shadow-sm" aria-hidden="true">${replyIconSvg}</div>
             <div class="msg-slide-wrap relative flex items-end w-full ${isMe ? 'justify-end' : 'justify-start'}">
               <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%] sm:max-w-[68%]">
-                ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${formatTime(now)}</span>` : ''}
+                ${!isMe && !sameSenderAsPrev ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-2.5">${escapeHtml(author)} · ${escapeHtml(timeStr)}</span>` : ''}
                 ${quoteHtml}
                 <div class="flex items-center gap-1.5 ${isMe ? 'flex-row-reverse' : ''}">
                   <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} min-w-0">
@@ -3578,8 +3624,11 @@
         if (state.messageReactions[resolvedId]) renderMessageReactions(resolvedId);
         els.messagesList.scrollTop = els.messagesList.scrollHeight;
 
-        if (state.autoTranslate && !isMe && text) {
-          translateMessageRow(row, text, trBtn);
+        if (!isRestoring) {
+          syncActiveFriendMessages();
+          if (state.autoTranslate && !isMe && text) {
+            translateMessageRow(row, text, trBtn);
+          }
         }
       }
 
@@ -3851,19 +3900,25 @@
         if (!state.stranger) return;
         const idx = state.friends.findIndex(f => f.name === state.stranger.name);
         if (idx >= 0) {
+          if (state.activeFriendId === state.friends[idx].id) state.activeFriendId = null;
           state.friends.splice(idx, 1);
           showToast(`Removed ${state.stranger.name} from Friends`);
         } else {
+          const newId = 'fr_' + Date.now();
           state.friends.unshift({
-            id: 'fr_' + Date.now(),
+            id: newId,
             name: state.stranger.name,
             color: state.stranger.color,
             avatarUrl: state.stranger.avatarUrl || '',
             country: state.stranger.country || 'Online',
             bio: state.stranger.bio || 'No bio added yet.',
             tags: state.sharedTags.length ? state.sharedTags : (state.stranger.tags || []),
-            addedAt: new Date().toLocaleDateString()
+            addedAt: new Date().toLocaleDateString(),
+            messages: serializeMessagesForFriend(state.messages),
+            reactions: { ...state.messageReactions },
+            lastMessageAt: Date.now()
           });
+          state.activeFriendId = newId;
           showToast(`Added ${state.stranger.name} to Friends!`);
         }
         savePrefs();
@@ -4006,19 +4061,26 @@
           $('bioToggleFriendBtn').addEventListener('click', () => {
             const idx = state.friends.findIndex(f => f.name === profile.name);
             if (idx >= 0) {
+              if (state.activeFriendId === state.friends[idx].id) state.activeFriendId = null;
               state.friends.splice(idx, 1);
               showToast(`Removed ${profile.name} from Friends`);
             } else {
+              const isCurrentChat = state.stranger && state.stranger.name === profile.name;
+              const newId = 'fr_' + Date.now();
               state.friends.unshift({
-                id: 'fr_' + Date.now(),
+                id: newId,
                 name: profile.name,
                 color: profile.color,
                 avatarUrl: profile.avatarUrl || '',
                 country: profile.country || 'Online',
                 bio: profile.bio || 'No bio added yet.',
                 tags: profile.tags || [],
-                addedAt: new Date().toLocaleDateString()
+                addedAt: new Date().toLocaleDateString(),
+                messages: isCurrentChat ? serializeMessagesForFriend(state.messages) : [],
+                reactions: isCurrentChat ? { ...state.messageReactions } : {},
+                lastMessageAt: isCurrentChat ? Date.now() : 0
               });
+              if (isCurrentChat) state.activeFriendId = newId;
               showToast(`Added ${profile.name} to Friends!`);
             }
             savePrefs();
@@ -4852,8 +4914,9 @@
               openers: [`Hey ${state.nickname}! Good to see you again!`],
               replies: ["Good catching up with you!", "Haha what's new since we last talked?", "Nice! Tell me everything."]
             };
-            connectToStranger(matchPersona, friend.tags || []);
+            connectToStranger(matchPersona, friend.tags || [], friend);
           } else if (delBtn) {
+            if (state.activeFriendId === delBtn.dataset.removeFriend) state.activeFriendId = null;
             state.friends = state.friends.filter(f => f.id !== delBtn.dataset.removeFriend);
             savePrefs();
             updateFriendsBadge();
