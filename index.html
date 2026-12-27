@@ -630,18 +630,18 @@
           </div>
         </div>
 
-        <!-- Gender Matchmaking Filter (Single-Gender = Pro Subscription) -->
+        <!-- Gender Matchmaking Filter (Disabled until payment is added) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <label for="genderFilterSelect" class="text-[12.5px] font-semibold text-[#111111] dark:text-white">Match with</label>
-            <button id="openProBadgeBtn" type="button" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors">Pro</button>
+            <button id="openProBadgeBtn" type="button" disabled class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-black/[0.07] dark:bg-white/[0.1] text-black/40 dark:text-white/40 cursor-not-allowed">Pro</button>
           </div>
           <div class="relative">
             <select id="genderFilterSelect" class="appearance-none w-full h-[40px] pl-3.5 pr-9 text-[13px] font-medium rounded-xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
               <option value="all">Anyone (Free)</option>
-              <option value="Female">Female (Pro 🔒)</option>
-              <option value="Male">Male (Pro 🔒)</option>
-              <option value="Non-binary">Non-binary (Pro 🔒)</option>
+              <option value="Female" disabled>Female (Pro 🔒)</option>
+              <option value="Male" disabled>Male (Pro 🔒)</option>
+              <option value="Non-binary" disabled>Non-binary (Pro 🔒)</option>
             </select>
             <i data-lucide="chevron-down" class="w-4 h-4 text-black/45 dark:text-white/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           </div>
@@ -911,14 +911,14 @@
                 <div class="space-y-2">
                   <div class="flex items-center justify-between h-5">
                     <label for="rulesGenderSelect" class="text-[13.5px] font-semibold text-[#111111] dark:text-white">Match with</label>
-                    <button type="button" onclick="document.getElementById('openProBadgeBtn').click()" class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#f7f128] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors">Pro</button>
+                    <button type="button" disabled class="mc-mono text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-black/[0.07] dark:bg-white/[0.1] text-black/40 dark:text-white/40 cursor-not-allowed">Pro</button>
                   </div>
                   <div class="relative">
                     <select id="rulesGenderSelect" class="appearance-none w-full h-[46px] pl-4 pr-10 text-[14.5px] font-medium rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white focus:outline-none transition-colors cursor-pointer">
                       <option value="all">Anyone (Free)</option>
-                      <option value="Female">Female (Pro 🔒)</option>
-                      <option value="Male">Male (Pro 🔒)</option>
-                      <option value="Non-binary">Non-binary (Pro 🔒)</option>
+                      <option value="Female" disabled>Female (Pro 🔒)</option>
+                      <option value="Male" disabled>Male (Pro 🔒)</option>
+                      <option value="Non-binary" disabled>Non-binary (Pro 🔒)</option>
                     </select>
                     <i data-lucide="chevron-down" class="w-4 h-4 text-black/50 dark:text-white/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                   </div>
@@ -4662,31 +4662,27 @@
         });
 
         function syncProUI() {
+          state.isPro = false;
+          state.genderFilter = 'all';
           const opts = els.genderFilterSelect.options;
-          opts[1].text = state.isPro ? 'Female' : 'Female (Pro 🔒)';
-          opts[2].text = state.isPro ? 'Male' : 'Male (Pro 🔒)';
-          opts[3].text = state.isPro ? 'Non-binary' : 'Non-binary (Pro 🔒)';
-          els.openProBadgeBtn.textContent = state.isPro ? 'PRO ACTIVE' : 'PRO';
-          if (!state.isPro && state.genderFilter !== 'all') {
-            state.genderFilter = 'all';
-          }
-          els.genderFilterSelect.value = state.genderFilter;
+          opts[1].text = 'Female (Pro 🔒)'; opts[1].disabled = true;
+          opts[2].text = 'Male (Pro 🔒)'; opts[2].disabled = true;
+          opts[3].text = 'Non-binary (Pro 🔒)'; opts[3].disabled = true;
+          els.openProBadgeBtn.textContent = 'PRO';
+          els.openProBadgeBtn.disabled = true;
+          els.genderFilterSelect.value = 'all';
         }
         syncProUI();
 
         els.genderFilterSelect.addEventListener('change', () => {
-          const picked = els.genderFilterSelect.value;
-          if (picked !== 'all' && !state.isPro) {
-            els.genderFilterSelect.value = 'all';
-            openModal(els.proModal);
-            return;
-          }
-          state.genderFilter = picked;
-          savePrefs();
-          showToast(picked === 'all' ? 'Matching any gender' : `Gender filter: ${picked}`);
+          els.genderFilterSelect.value = 'all';
+          state.genderFilter = 'all';
         });
 
-        els.openProBadgeBtn.addEventListener('click', () => openModal(els.proModal));
+        els.openProBadgeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          return;
+        });
         els.closeProModalBtn.addEventListener('click', () => closeModal(els.proModal));
         els.subscribeProBtn.addEventListener('click', () => {
           if (PRO_CHECKOUT_URL) {
@@ -4948,19 +4944,12 @@
           });
         }
 
-        // Gender filter dropdown sync (respects Pro modal if locked)
+        // Gender filter dropdown locked until payment is added
         if (genderSel) {
-          genderSel.value = state.genderFilter || 'all';
+          genderSel.value = 'all';
           genderSel.addEventListener('change', () => {
-            if (genderSel.value !== 'all' && !state.isPro) {
-              genderSel.value = 'all';
-              const proBtn = $('openProBadgeBtn');
-              if (proBtn) proBtn.click();
-              return;
-            }
-            state.genderFilter = genderSel.value;
-            if (els.genderFilterSelect) els.genderFilterSelect.value = genderSel.value;
-            savePrefs();
+            genderSel.value = 'all';
+            state.genderFilter = 'all';
           });
         }
 
