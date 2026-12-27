@@ -1384,37 +1384,53 @@
   </div>
 
   <!-- Privacy Policy, Terms & Community Rules Modal -->
-  <div id="privacyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-lg max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-dc-border flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-4 h-4 text-dc-accent"></i>
-          <span>Privacy Policy, Terms &amp; Rules</span>
+  <!-- Privacy Policy, Terms & Community Rules Modal -->
+  <div id="privacyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4 mc-body">
+    <div class="w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-white dark:bg-[#141417] border border-black/[0.08] dark:border-white/[0.1] shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+        <h3 class="mc-display text-lg tracking-[-0.02em] text-[#111111] dark:text-white flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#e41df2]"></i>
+          <span>Privacy, Terms &amp; Rules</span>
         </h3>
-        <button id="closePrivacyModalBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-dc-input">
+        <button id="closePrivacyModalBtn" type="button" class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-black/[0.05] dark:bg-white/[0.08] text-black/60 dark:text-white/60 hover:bg-[#111111] hover:text-white transition-colors" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+      <div class="p-6 overflow-y-auto space-y-4 text-[13px] text-black/70 dark:text-white/75 leading-relaxed">
         <div>
-          <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. Age &amp; Eligibility (18+)</h4>
-          <p>You must be at least 18 years old (or the age of majority in your jurisdiction) to use this random chat service.</p>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">1. Age &amp; Eligibility (18+)</h4>
+          <p>You must be at least <strong>18 years old</strong> (or the age of majority in your country) to use WrongNumber. If you are younger, please leave immediately.</p>
         </div>
         <div>
-          <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. Community Rules</h4>
-          <p>Be respectful. Harassment, hate speech, spam, automated bots, sharing personal/private info (doxxing), or illegal content is strictly prohibited and may result in an immediate disconnect and ban.</p>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">2. Anonymous by Default</h4>
+          <p>No account, email, password, or phone number is required to start chatting. You choose an anonymous display name, avatar, and optional interests.</p>
         </div>
         <div>
-          <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Privacy &amp; Data</h4>
-          <p>Chats are anonymous and no account registration is required. Your nickname, interest tags, and saved friends list are stored locally in your browser via <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-dc-rail">localStorage</code>. When Firebase Realtime Database is enabled, active messages are relayed in real time and cleaned up when rooms close.</p>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">3. Chats &amp; Moderation</h4>
+          <p>Chats are ephemeral and deleted when a conversation ends. If a conversation is <strong>reported</strong>, a snapshot may be saved briefly for safety and moderation review. Harassment, hate speech, sexual content, scams, illegal activity, personal info/links, and bots are prohibited.</p>
         </div>
         <div>
-          <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Third-Party Services &amp; Ads</h4>
-          <p>If you deploy this site with Google AdSense or analytics, third-party cookies may be used to serve relevant ads in accordance with Google's privacy policies.</p>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">4. Local Browser Storage</h4>
+          <p>Your display name, avatar, gender, region, interests, preferences, saved friends, and up to 10 recent chat logs are stored <strong>only on your device</strong> via <code class="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.1] text-[12px]">localStorage</code>. You can clear them anytime from the app or your browser settings.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">5. Real-Time Chat Data (Firebase)</h4>
+          <p>While you are online or matched, your active matchmaking queue entry, live online presence, messages, voice notes, view-once images, reactions, and mini-game moves pass through <strong>Firebase Realtime Database</strong> to deliver real-time chat between participants.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">6. Optional Location</h4>
+          <p>We use your browser timezone (or optional geolocation, only if you grant permission) to place your approximate dot on the home globe and support optional region matching. You can deny location permission anytime.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-[#111111] dark:text-white mb-1">7. Analytics &amp; Third-Party Services</h4>
+          <p>We use <strong>Microsoft Clarity</strong> to understand general site usage and improve the interface; private chat messages and shared photos are masked (<code class="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.1] text-[12px]">data-clarity-mask</code>). When you tap <strong>Translate</strong> (or enable Auto-translate), text is sent to the <strong>MyMemory Translation API</strong>.</p>
+        </div>
+        <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] text-[12px] text-black/55 dark:text-white/55">
+          Questions, abuse reports, or removal requests? Email <a href="mailto:hello@wrongnumber.club" class="font-semibold text-[#111111] dark:text-white underline underline-offset-2">hello@wrongnumber.club</a>.
         </div>
       </div>
-      <div class="px-5 py-3 border-t border-slate-200 dark:border-dc-border flex justify-end shrink-0">
-        <button id="acceptPrivacyBtn" type="button" class="px-4 py-2 rounded-xl bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold">Got it</button>
+      <div class="px-6 py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] flex justify-end shrink-0">
+        <button id="acceptPrivacyBtn" type="button" class="mc-mono px-6 py-2.5 rounded-full bg-[#e41df2] hover:bg-[#f7f128] hover:text-[#111111] text-white text-[11px] uppercase font-bold transition-colors shadow-sm">Got it</button>
       </div>
     </div>
   </div>
