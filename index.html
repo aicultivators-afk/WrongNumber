@@ -590,17 +590,19 @@
             <button id="clearInterestsBtn" type="button" class="mc-mono text-[10px] uppercase font-semibold text-black/45 hover:text-[#111111] dark:hover:text-white transition-colors hidden">Clear all</button>
           </div>
 
-          <form id="interestForm" class="flex gap-1.5 mb-2.5">
+          <form id="interestForm" class="relative flex gap-1.5 mb-2.5">
             <input
               id="interestInput"
               type="text"
               maxlength="24"
-              placeholder="Add an interest..."
+              autocomplete="off"
+              placeholder="Search or add interest..."
               class="flex-1 min-w-0 px-3.5 py-2 text-xs rounded-full bg-black/[0.04] dark:bg-dc-rail border border-black/10 dark:border-dc-border focus:outline-none focus:border-[#111111] dark:focus:border-[#f7f128] text-[#111111] dark:text-white placeholder-black/40"
             />
             <button type="submit" class="mc-mono px-3.5 py-2 rounded-full bg-[#111111] dark:bg-white hover:bg-[#f7f128] hover:text-[#111111] text-white dark:text-[#111111] text-[10.5px] uppercase font-bold transition-colors shrink-0">
               Add
             </button>
+            <div id="interestSuggestions" class="hidden absolute top-[calc(100%+6px)] left-0 right-0 z-40 rounded-2xl bg-white dark:bg-[#1a1a1e] border border-black/10 dark:border-white/10 shadow-xl shadow-black/10 p-1.5 max-h-52 overflow-y-auto"></div>
           </form>
 
           <!-- Active Interest Chips -->
@@ -935,9 +937,10 @@
                   <button id="rulesClearTagsBtn" type="button" class="text-[12.5px] font-semibold text-black/45 dark:text-white/45 hover:text-[#111111] dark:hover:text-white transition-colors shrink-0">Clear</button>
                 </div>
 
-                <form id="rulesInterestForm" class="flex gap-2">
-                  <input id="rulesInterestInput" type="text" maxlength="24" placeholder="Add a topic (music, anime, coding...)" class="flex-1 min-w-0 px-4 h-[46px] text-[14.5px] rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] focus:outline-none text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40 transition-colors" />
+                <form id="rulesInterestForm" class="relative flex gap-2">
+                  <input id="rulesInterestInput" type="text" maxlength="24" autocomplete="off" placeholder="Search a topic (book, music, anime...)" class="flex-1 min-w-0 px-4 h-[46px] text-[14.5px] rounded-2xl bg-[#f3f3f5] dark:bg-white/[0.06] border border-transparent focus:border-[#111111] dark:focus:border-[#f7f128] focus:outline-none text-[#111111] dark:text-white placeholder-black/40 dark:placeholder-white/40 transition-colors" />
                   <button type="submit" class="px-5 h-[46px] rounded-2xl bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#e41df2] hover:text-white text-[13.5px] font-semibold transition-colors shrink-0">Add</button>
+                  <div id="rulesInterestSuggestions" class="hidden absolute top-[calc(100%+6px)] left-0 right-0 z-40 rounded-2xl bg-white dark:bg-[#1a1a1e] border border-black/10 dark:border-white/10 shadow-xl shadow-black/12 p-1.5 max-h-60 overflow-y-auto"></div>
                 </form>
 
                 <div id="rulesInterestChips" class="flex flex-wrap gap-1.5 min-h-[20px]"></div>
@@ -4968,8 +4971,90 @@
             addInterest(intInput.value);
             intInput.value = '';
             renderRulesInterests();
+            if ($('rulesInterestSuggestions')) $('rulesInterestSuggestions').classList.add('hidden');
           });
         }
+
+        // Interest search autocomplete (prefix matches first, then substring)
+        const SUGGESTION_POOL = [
+          'books', 'board games', 'bollywood', 'boxing', 'botany', 'baking', 'basketball', 'beach', 'bikes', 'bangla', 'business',
+          'movies', 'music', 'manga', 'memes', 'minecraft', 'makeup', 'meditation', 'marvel',
+          'gaming', 'guitar', 'gym', 'gardening',
+          'anime', 'art', 'ai', 'astrology', 'architecture', 'adventure',
+          'coding', 'coffee', 'cooking', 'cricket', 'comics', 'cosplay', 'cats', 'cars', 'camping', 'chess', 'college', 'crypto', 'comedy',
+          'travel', 'tech', 'tennis', 'tea', 'tattoos', 'tiktok',
+          'football', 'fitness', 'fashion', 'food', 'finance', 'fortnite', 'fifa', 'friends', 'film',
+          'history', 'hiking', 'hiphop', 'hockey', 'horror',
+          'nature', 'netflix', 'nightowl', 'news',
+          'photography', 'pets', 'piano', 'poetry', 'podcasts', 'politics', 'psychology', 'pizza', 'programming', 'pop',
+          'reading', 'rock', 'running', 'robotics', 'relationships',
+          'science', 'space', 'soccer', 'singing', 'skincare', 'sports', 'startups', 'study', 'sushi', 'spanish',
+          'dogs', 'dancing', 'design', 'drawing', 'drama', 'dating',
+          'english', 'esports', 'entrepreneur', 'editing',
+          'kpop', 'korean', 'japanese', 'jazz', 'jokes', 'journalism', 'hindi', 'valorant', 'writing', 'youtube', 'yoga'
+        ];
+        const attachInterestAutocomplete = (inputEl, menuEl, afterPick) => {
+          if (!inputEl || !menuEl) return;
+          const renderMenu = () => {
+            const q = inputEl.value.trim().toLowerCase().replace(/^#+/, '');
+            if (!q) {
+              menuEl.classList.add('hidden');
+              menuEl.innerHTML = '';
+              return;
+            }
+            const prefix = [];
+            const contains = [];
+            for (const item of SUGGESTION_POOL) {
+              if (state.interests.includes(item)) continue;
+              if (item.startsWith(q)) prefix.push(item);
+              else if (item.includes(q)) contains.push(item);
+            }
+            const matches = [...prefix, ...contains].slice(0, 7);
+            const hasExact = matches.includes(q) || state.interests.includes(q);
+            const itemsHtml = matches.map(tag => {
+              const idx = tag.indexOf(q);
+              const highlighted = idx >= 0
+                ? `${escapeHtml(tag.slice(0, idx))}<strong class="text-[#111111] dark:text-[#f7f128]">${escapeHtml(tag.slice(idx, idx + q.length))}</strong>${escapeHtml(tag.slice(idx + q.length))}`
+                : escapeHtml(tag);
+              return `<button type="button" data-suggest-tag="${escapeHtml(tag)}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] text-black/75 dark:text-white/80 hover:bg-[#f7f128]/35 dark:hover:bg-white/10 transition-colors text-left">
+                <span>#${highlighted}</span>
+                <span class="mc-mono text-[10px] uppercase text-black/40 dark:text-white/40 font-semibold">Add</span>
+              </button>`;
+            }).join('');
+            const customHtml = !hasExact
+              ? `<button type="button" data-suggest-tag="${escapeHtml(q)}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] text-[#111111] dark:text-white hover:bg-[#f7f128]/35 dark:hover:bg-white/10 transition-colors text-left border-t border-black/[0.06] dark:border-white/[0.08] mt-1 pt-2">
+                  <span>Add <strong>#${escapeHtml(q)}</strong></span>
+                  <span class="mc-mono text-[10px] uppercase text-black/40 dark:text-white/40 font-semibold">Custom</span>
+                </button>`
+              : '';
+            if (!itemsHtml && !customHtml) {
+              menuEl.classList.add('hidden');
+              return;
+            }
+            menuEl.innerHTML = itemsHtml + customHtml;
+            menuEl.classList.remove('hidden');
+            menuEl.querySelectorAll('[data-suggest-tag]').forEach(btn => {
+              btn.addEventListener('mousedown', (ev) => {
+                ev.preventDefault();
+                addInterest(btn.dataset.suggestTag);
+                inputEl.value = '';
+                menuEl.classList.add('hidden');
+                if (afterPick) afterPick();
+                inputEl.focus();
+              });
+            });
+          };
+          inputEl.addEventListener('input', renderMenu);
+          inputEl.addEventListener('focus', renderMenu);
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') menuEl.classList.add('hidden');
+          });
+          inputEl.addEventListener('blur', () => {
+            setTimeout(() => menuEl.classList.add('hidden'), 120);
+          });
+        };
+        attachInterestAutocomplete(intInput, $('rulesInterestSuggestions'), renderRulesInterests);
+        attachInterestAutocomplete($('interestInput'), $('interestSuggestions'), renderRulesInterests);
 
         // Match by interests toggle sync (brand pink ON with white knob)
         const syncMatchToggle = () => {
