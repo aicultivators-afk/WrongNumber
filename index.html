@@ -2681,6 +2681,7 @@
 
       function cleanupFirebaseRefs() {
         try {
+          if (state.fbQueueWatchRef) { state.fbQueueWatchRef.off(); state.fbQueueWatchRef = null; }
           if (state.fbQueueRef) { state.fbQueueRef.off(); state.fbQueueRef.remove(); state.fbQueueRef = null; }
           if (state.fbMatchRef) { state.fbMatchRef.off(); state.fbMatchRef.remove(); state.fbMatchRef = null; }
           if (state.fbMsgRef) { state.fbMsgRef.off(); state.fbMsgRef = null; }
@@ -2733,200 +2734,163 @@
         const serverNow = () => Date.now() + (state.serverTimeOffset || 0);
         const serverTs = () => (firebase.database && firebase.database.ServerValue && firebase.database.ServerValue.TIMESTAMP) || Date.now();
         const queueListRef = state.fbDb.ref('queue');
-        queueListRef.once('value').then((snap) => {
-          if (state.view !== 'searching') return;
-          const entries = snap.val() || {};
-          const now = serverNow();
-          const allCandidates = Object.entries(entries).filter(([, v]) => {
-            if (!v || v.uid === state.tabId) return false;
-            if (!v.ts || now - v.ts > 45000) return false;
-            return true;
-          });
+        const matchRef = state.fbDb.ref('matches/' + state.tabId);
+        let matchClaimed = false;
+        let allowAnyInterest = !state.matchByInterests || state.interests.length === 0;
 
-          let candidates = allCandidates.filter(([, v]) => {
-            const candCountryN = norm(v.country);
-            const candMode = v.matchMode === 'local' ? 'local' : 'firebase';
-            const candTargetN = norm(v.targetCountry || (candMode === 'local' ? v.country : 'all'));
-            const iAcceptCand = (myMode === 'firebase') || (candCountryN === myTargetN);
-            const candAcceptsMe = (candMode === 'firebase') || (myCountryN === candTargetN && myCountryN !== '' && myCountryN !== 'global');
-            return iAcceptCand && candAcceptsMe;
-          });
+        const isFreshPeer = (v) => v && v.uid && v.uid !== state.tabId && v.ts && (serverNow() - v.ts <= 45000);
+        const isModeCompatible = (v) => {
+          const candCountryN = norm(v.country);
+          const candMode = v.matchMode === 'local' ? 'local' : 'firebase';
+          const candTargetN = norm(v.targetCountry || (candMode === 'local' ? v.country : 'all'));
+          const iAcceptCand = (myMode === 'firebase') || (candCountryN === myTargetN);
+          const candAcceptsMe = (candMode === 'firebase') || (myCountryN === candTargetN && myCountryN !== '' && myCountryN !== 'global');
+          return iAcceptCand && candAcceptsMe;
+        };
+        const hasSharedInterest = (v) =>
+          Array.isArray(v.interests) && state.interests.some(t => v.interests.includes(t));
 
-          if (state.isPro && state.genderFilter && state.genderFilter !== 'all') {
-            const gCand = candidates.filter(([, v]) => v.gender === state.genderFilter);
-            if (gCand.length > 0) candidates = gCand;
-          }
+        const initiateMatchWith = (peerKey, peerVal) => {
+          if (matchClaimed || state.view !== 'searching') return;
+          matchClaimed = true;
+          clearTimeout(searchTimer);
+          const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const shared = Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : [];
+          const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
+          cleanupFirebaseRefs();
+          state.fbDb.ref('queue/' + peerKey).remove().catch(() => {});
+          state.fbDb.ref('matches/' + peerVal.uid).set({
+            roomId,
+            peerName: state.nickname,
+            peerColor: state.avatarColor,
+            peerAvatar: myAvatar,
+            peerCountry: myCountry,
+            peerBio: state.bio,
+            peerTags: state.interests,
+            shared
+          }).catch(() => {});
+          joinFirebaseRoom(
+            roomId,
+            peerVal.name || 'Stranger',
+            peerVal.color || '#23a55a',
+            true,
+            peerVal.country || 'Global',
+            peerVal.bio || '',
+            Array.isArray(peerVal.interests) ? peerVal.interests : [],
+            shared,
+            peerVal.avatar || ''
+          );
+        };
 
-          if (state.matchByInterests && state.interests.length > 0 && candidates.length > 1) {
-            const tagged = candidates.filter(([, v]) =>
-              Array.isArray(v.interests) && v.interests.some(t => state.interests.includes(t))
-            );
-            if (tagged.length > 0) candidates = tagged;
-          }
+        const acceptInvite = (m) => {
+          if (matchClaimed || !m || !m.roomId || state.view !== 'searching') return;
+          matchClaimed = true;
+          clearTimeout(searchTimer);
+          cleanupFirebaseRefs();
+          joinFirebaseRoom(
+            m.roomId,
+            m.peerName || 'Stranger',
+            m.peerColor || '#23a55a',
+            false,
+            m.peerCountry || 'Global',
+            m.peerBio || '',
+            Array.isArray(m.peerTags) ? m.peerTags : [],
+            Array.isArray(m.shared) ? m.shared : [],
+            m.peerAvatar || ''
+          );
+        };
 
-          const enterQueue = () => {
-            if (state.view !== 'searching' || !state.fbDb) return;
-            state.fbQueueRef = queueListRef.push({
-              uid: state.tabId,
-              name: state.nickname,
-              color: state.avatarColor,
-              avatar: isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '',
-              country: myCountry,
-              matchMode: myMode,
-              targetCountry: myMode === 'local' ? targetCountry : 'all',
-              gender: state.gender,
-              bio: state.bio,
-              interests: state.interests,
-              ts: serverTs()
-            });
-            state.fbQueueRef.onDisconnect().remove();
+        // Always listen for incoming match invites first
+        state.fbMatchRef = matchRef;
+        matchRef.onDisconnect().remove();
+        matchRef.on('value', (mSnap) => {
+          const m = mSnap.val();
+          if (m && m.roomId) acceptInvite(m);
+        });
+
+        // Push ourselves into the queue with server timestamp + 10s heartbeat
+        state.fbQueueRef = queueListRef.push({
+          uid: state.tabId,
+          name: state.nickname,
+          color: state.avatarColor,
+          avatar: isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '',
+          country: myCountry,
+          matchMode: myMode,
+          targetCountry: myMode === 'local' ? targetCountry : 'all',
+          gender: state.gender,
+          bio: state.bio,
+          interests: state.interests,
+          ts: serverTs()
+        });
+        state.fbQueueRef.onDisconnect().remove();
+        clearInterval(queueHeartbeatTimer);
+        queueHeartbeatTimer = setInterval(() => {
+          if (state.view !== 'searching' || !state.fbQueueRef) {
             clearInterval(queueHeartbeatTimer);
-            queueHeartbeatTimer = setInterval(() => {
-              if (state.view !== 'searching' || !state.fbQueueRef) {
-                clearInterval(queueHeartbeatTimer);
-                queueHeartbeatTimer = null;
-                return;
-              }
-              state.fbQueueRef.child('ts').set(serverTs()).catch(() => {});
-            }, 10000);
-            const matchRef = state.fbDb.ref('matches/' + state.tabId);
-            state.fbMatchRef = matchRef;
-            matchRef.onDisconnect().remove();
-            matchRef.on('value', (mSnap) => {
-              const m = mSnap.val();
-              if (m && m.roomId && state.view === 'searching') {
-                clearTimeout(searchTimer);
-                clearInterval(queueHeartbeatTimer);
-                queueHeartbeatTimer = null;
-                matchRef.off();
-                matchRef.remove();
-                state.fbMatchRef = null;
-                if (state.fbQueueRef) { state.fbQueueRef.off(); state.fbQueueRef.remove(); state.fbQueueRef = null; }
-                joinFirebaseRoom(
-                  m.roomId,
-                  m.peerName || 'Stranger',
-                  m.peerColor || '#23a55a',
-                  false,
-                  m.peerCountry || 'Global',
-                  m.peerBio || '',
-                  Array.isArray(m.peerTags) ? m.peerTags : [],
-                  Array.isArray(m.shared) ? m.shared : [],
-                  m.peerAvatar || ''
-                );
-              }
-            });
-            // After 5s, fall back to randomly matching ANY fresh available person in the queue (atomic claim to avoid split rooms)
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => {
-              if (state.view !== 'searching' || !state.fbDb) return;
-              // First check if a peer already wrote a match invite for us before we touch anything
-              state.fbDb.ref('matches/' + state.tabId).once('value').then((existingSnap) => {
-                if (state.view !== 'searching') return;
-                const existing = existingSnap.val();
-                if (existing && existing.roomId) {
-                  cleanupFirebaseRefs();
-                  joinFirebaseRoom(
-                    existing.roomId,
-                    existing.peerName || 'Stranger',
-                    existing.peerColor || '#23a55a',
-                    false,
-                    existing.peerCountry || 'Global',
-                    existing.peerBio || '',
-                    Array.isArray(existing.peerTags) ? existing.peerTags : [],
-                    Array.isArray(existing.shared) ? existing.shared : [],
-                    existing.peerAvatar || ''
-                  );
-                  return;
-                }
-                els.searchingSubtitle.textContent = 'No interest match found — matching randomly with anyone available...';
-                queueListRef.once('value').then((fallbackSnap) => {
-                  if (state.view !== 'searching') return;
-                  const fEntries = fallbackSnap.val() || {};
-                  const fNow = serverNow();
-                  // Only match fresh entries (last 45s using server time) so ghost/disconnected tabs never create dead rooms
-                  const anyAvailable = Object.entries(fEntries).filter(([, v]) => {
-                    if (!v || v.uid === state.tabId) return false;
-                    if (!v.ts || fNow - v.ts > 45000) return false;
-                    return true;
-                  });
-                  if (anyAvailable.length > 0) {
-                    const [peerKey, peerVal] = anyAvailable[Math.floor(Math.random() * anyAvailable.length)];
-                    cleanupFirebaseRefs();
-                    const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-                    const shared = Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : [];
-                    const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
-                    state.fbDb.ref('queue/' + peerKey).remove().catch(() => {});
-                    state.fbDb.ref('matches/' + peerVal.uid).set({
-                      roomId,
-                      peerName: state.nickname,
-                      peerColor: state.avatarColor,
-                      peerAvatar: myAvatar,
-                      peerCountry: myCountry,
-                      peerBio: state.bio,
-                      peerTags: state.interests,
-                      shared
-                    });
-                    joinFirebaseRoom(
-                      roomId,
-                      peerVal.name || 'Stranger',
-                      peerVal.color || '#23a55a',
-                      true,
-                      peerVal.country || 'Global',
-                      peerVal.bio || '',
-                      Array.isArray(peerVal.interests) ? peerVal.interests : [],
-                      shared,
-                      peerVal.avatar || ''
-                    );
-                  } else {
-                    // Honest fallback: no real fresh humans available right now
-                    cleanupFirebaseRefs();
-                    startWrongNumberAI();
-                  }
-                }).catch(() => {
-                  cleanupFirebaseRefs();
-                  startWrongNumberAI();
-                });
-              }).catch(() => {
+            queueHeartbeatTimer = null;
+            return;
+          }
+          state.fbQueueRef.child('ts').set(serverTs()).catch(() => {});
+        }, 10000);
+
+        // Single-initiator rule: ONLY the lexicographically smaller UID creates the room.
+        // This makes split rooms between two simultaneous users mathematically impossible.
+        const tryMatchEntry = (peerKey, peerVal, ignoreInterests) => {
+          if (matchClaimed || state.view !== 'searching') return false;
+          if (!isFreshPeer(peerVal)) return false;
+          if (!ignoreInterests && !isModeCompatible(peerVal)) return false;
+          if (!ignoreInterests && !allowAnyInterest && !hasSharedInterest(peerVal)) return false;
+          if (state.tabId < peerVal.uid) {
+            initiateMatchWith(peerKey, peerVal);
+            return true;
+          }
+          return false;
+        };
+
+        state.fbQueueWatchRef = queueListRef;
+        queueListRef.on('child_added', (snap) => {
+          tryMatchEntry(snap.key, snap.val(), false);
+        });
+        queueListRef.on('child_changed', (snap) => {
+          tryMatchEntry(snap.key, snap.val(), false);
+        });
+
+        // After 5s, relax interest/mode filters to randomly match ANY fresh peer in the queue
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          if (matchClaimed || state.view !== 'searching' || !state.fbDb) return;
+          allowAnyInterest = true;
+          els.searchingSubtitle.textContent = 'No interest match found — matching randomly with anyone available...';
+          queueListRef.once('value').then((fallbackSnap) => {
+            if (matchClaimed || state.view !== 'searching') return;
+            const entries = Object.entries(fallbackSnap.val() || {}).filter(([, v]) => isFreshPeer(v));
+            const iInitiate = entries.filter(([, v]) => state.tabId < v.uid);
+            if (iInitiate.length > 0) {
+              const [peerKey, peerVal] = iInitiate[Math.floor(Math.random() * iInitiate.length)];
+              initiateMatchWith(peerKey, peerVal);
+              return;
+            }
+            const peerInitiates = entries.filter(([, v]) => state.tabId > v.uid);
+            if (peerInitiates.length > 0) {
+              // Give the smaller-UID peer 1.5s to finish creating the shared room and inviting us
+              searchTimer = setTimeout(() => {
+                if (matchClaimed || state.view !== 'searching') return;
+                matchClaimed = true;
                 cleanupFirebaseRefs();
                 startWrongNumberAI();
-              });
-            }, 5000);
-          };
-
-          if (candidates.length > 0) {
-            const [peerKey, peerVal] = candidates[0];
-            const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-            const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
-            const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
-            state.fbDb.ref('queue/' + peerKey).remove().catch(() => {});
-            state.fbDb.ref('matches/' + peerVal.uid).set({
-              roomId,
-              peerName: state.nickname,
-              peerColor: state.avatarColor,
-              peerAvatar: myAvatar,
-              peerCountry: myCountry,
-              peerBio: state.bio,
-              peerTags: state.interests,
-              shared
-            });
-            joinFirebaseRoom(
-              roomId,
-              peerVal.name || 'Stranger',
-              peerVal.color || '#23a55a',
-              true,
-              peerVal.country || 'Global',
-              peerVal.bio || '',
-              Array.isArray(peerVal.interests) ? peerVal.interests : [],
-              shared,
-              peerVal.avatar || ''
-            );
-          } else {
-            enterQueue();
-          }
-        }).catch(() => {
-          showToast('Connection error. Please try again.');
-          setView('lobby');
-        });
+              }, 1500);
+              return;
+            }
+            matchClaimed = true;
+            cleanupFirebaseRefs();
+            startWrongNumberAI();
+          }).catch(() => {
+            if (matchClaimed || state.view !== 'searching') return;
+            matchClaimed = true;
+            cleanupFirebaseRefs();
+            startWrongNumberAI();
+          });
+        }, 5000);
       }
 
       function startWrongNumberAI() {
