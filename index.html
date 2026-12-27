@@ -1699,6 +1699,7 @@
         translationCache: {},
         darkMode: false,
         onlineCount: 0,
+        serverTimeOffset: 0,
         // Chat session
         sessionId: null,
         sessionSaved: false,
@@ -2653,6 +2654,11 @@
         try {
           if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
           state.fbDb = firebase.database();
+          try {
+            state.fbDb.ref('.info/serverTimeOffset').on('value', (snap) => {
+              state.serverTimeOffset = Number(snap.val()) || 0;
+            });
+          } catch (_) {}
           if (firebase.auth) {
             firebase.auth().signInAnonymously().then((cred) => {
               if (cred && cred.user && cred.user.uid) state.tabId = cred.user.uid;
@@ -2724,14 +2730,16 @@
           els.searchingSubtitle.textContent = 'Connecting you with anyone online worldwide.';
         }
 
+        const serverNow = () => Date.now() + (state.serverTimeOffset || 0);
+        const serverTs = () => (firebase.database && firebase.database.ServerValue && firebase.database.ServerValue.TIMESTAMP) || Date.now();
         const queueListRef = state.fbDb.ref('queue');
         queueListRef.once('value').then((snap) => {
           if (state.view !== 'searching') return;
           const entries = snap.val() || {};
-          const now = Date.now();
+          const now = serverNow();
           const allCandidates = Object.entries(entries).filter(([, v]) => {
             if (!v || v.uid === state.tabId) return false;
-            if (!v.ts || now - v.ts > 30000) return false;
+            if (!v.ts || now - v.ts > 45000) return false;
             return true;
           });
 
@@ -2769,7 +2777,7 @@
               gender: state.gender,
               bio: state.bio,
               interests: state.interests,
-              ts: Date.now()
+              ts: serverTs()
             });
             state.fbQueueRef.onDisconnect().remove();
             clearInterval(queueHeartbeatTimer);
@@ -2779,7 +2787,7 @@
                 queueHeartbeatTimer = null;
                 return;
               }
-              state.fbQueueRef.child('ts').set(Date.now()).catch(() => {});
+              state.fbQueueRef.child('ts').set(serverTs()).catch(() => {});
             }, 10000);
             const matchRef = state.fbDb.ref('matches/' + state.tabId);
             state.fbMatchRef = matchRef;
@@ -2834,52 +2842,41 @@
                 queueListRef.once('value').then((fallbackSnap) => {
                   if (state.view !== 'searching') return;
                   const fEntries = fallbackSnap.val() || {};
-                  const fNow = Date.now();
-                  // Only match fresh entries (last 30s) so ghost/disconnected tabs never create dead rooms
+                  const fNow = serverNow();
+                  // Only match fresh entries (last 45s using server time) so ghost/disconnected tabs never create dead rooms
                   const anyAvailable = Object.entries(fEntries).filter(([, v]) => {
                     if (!v || v.uid === state.tabId) return false;
-                    if (!v.ts || fNow - v.ts > 30000) return false;
+                    if (!v.ts || fNow - v.ts > 45000) return false;
                     return true;
                   });
                   if (anyAvailable.length > 0) {
                     const [peerKey, peerVal] = anyAvailable[Math.floor(Math.random() * anyAvailable.length)];
-                    // Atomically claim the peer queue entry so two tabs never create split rooms
-                    state.fbDb.ref('queue/' + peerKey).transaction((current) => {
-                      if (!current || current.uid !== peerVal.uid) return undefined;
-                      return null;
-                    }, (err, committed) => {
-                      if (state.view !== 'searching') return;
-                      if (err || !committed) {
-                        cleanupFirebaseRefs();
-                        startWrongNumberAI();
-                        return;
-                      }
-                      cleanupFirebaseRefs();
-                      const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-                      const shared = Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : [];
-                      const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
-                      state.fbDb.ref('matches/' + peerVal.uid).set({
-                        roomId,
-                        peerName: state.nickname,
-                        peerColor: state.avatarColor,
-                        peerAvatar: myAvatar,
-                        peerCountry: myCountry,
-                        peerBio: state.bio,
-                        peerTags: state.interests,
-                        shared
-                      });
-                      joinFirebaseRoom(
-                        roomId,
-                        peerVal.name || 'Stranger',
-                        peerVal.color || '#23a55a',
-                        true,
-                        peerVal.country || 'Global',
-                        peerVal.bio || '',
-                        Array.isArray(peerVal.interests) ? peerVal.interests : [],
-                        shared,
-                        peerVal.avatar || ''
-                      );
+                    cleanupFirebaseRefs();
+                    const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                    const shared = Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : [];
+                    const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
+                    state.fbDb.ref('queue/' + peerKey).remove().catch(() => {});
+                    state.fbDb.ref('matches/' + peerVal.uid).set({
+                      roomId,
+                      peerName: state.nickname,
+                      peerColor: state.avatarColor,
+                      peerAvatar: myAvatar,
+                      peerCountry: myCountry,
+                      peerBio: state.bio,
+                      peerTags: state.interests,
+                      shared
                     });
+                    joinFirebaseRoom(
+                      roomId,
+                      peerVal.name || 'Stranger',
+                      peerVal.color || '#23a55a',
+                      true,
+                      peerVal.country || 'Global',
+                      peerVal.bio || '',
+                      Array.isArray(peerVal.interests) ? peerVal.interests : [],
+                      shared,
+                      peerVal.avatar || ''
+                    );
                   } else {
                     // Honest fallback: no real fresh humans available right now
                     cleanupFirebaseRefs();
@@ -2898,41 +2895,31 @@
 
           if (candidates.length > 0) {
             const [peerKey, peerVal] = candidates[0];
-            // Atomically claim the peer entry so two tabs never match the same person or create split rooms
-            state.fbDb.ref('queue/' + peerKey).transaction((current) => {
-              if (!current || current.uid !== peerVal.uid) return undefined;
-              return null;
-            }, (err, committed) => {
-              if (state.view !== 'searching') return;
-              if (err || !committed) {
-                enterQueue();
-                return;
-              }
-              const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-              const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
-              const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
-              state.fbDb.ref('matches/' + peerVal.uid).set({
-                roomId,
-                peerName: state.nickname,
-                peerColor: state.avatarColor,
-                peerAvatar: myAvatar,
-                peerCountry: myCountry,
-                peerBio: state.bio,
-                peerTags: state.interests,
-                shared
-              });
-              joinFirebaseRoom(
-                roomId,
-                peerVal.name || 'Stranger',
-                peerVal.color || '#23a55a',
-                true,
-                peerVal.country || 'Global',
-                peerVal.bio || '',
-                Array.isArray(peerVal.interests) ? peerVal.interests : [],
-                shared,
-                peerVal.avatar || ''
-              );
+            const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
+            const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
+            state.fbDb.ref('queue/' + peerKey).remove().catch(() => {});
+            state.fbDb.ref('matches/' + peerVal.uid).set({
+              roomId,
+              peerName: state.nickname,
+              peerColor: state.avatarColor,
+              peerAvatar: myAvatar,
+              peerCountry: myCountry,
+              peerBio: state.bio,
+              peerTags: state.interests,
+              shared
             });
+            joinFirebaseRoom(
+              roomId,
+              peerVal.name || 'Stranger',
+              peerVal.color || '#23a55a',
+              true,
+              peerVal.country || 'Global',
+              peerVal.bio || '',
+              Array.isArray(peerVal.interests) ? peerVal.interests : [],
+              shared,
+              peerVal.avatar || ''
+            );
           } else {
             enterQueue();
           }
