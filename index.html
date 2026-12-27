@@ -2872,13 +2872,40 @@
             }
             const peerInitiates = entries.filter(([, v]) => state.tabId > v.uid);
             if (peerInitiates.length > 0) {
-              // Give the smaller-UID peer 1.5s to finish creating the shared room and inviting us
+              // Give the smaller-UID peer 2s to invite us; if still waiting with no invite, match them directly instead of dropping to AI
               searchTimer = setTimeout(() => {
-                if (matchClaimed || state.view !== 'searching') return;
-                matchClaimed = true;
-                cleanupFirebaseRefs();
-                startWrongNumberAI();
-              }, 1500);
+                if (matchClaimed || state.view !== 'searching' || !state.fbDb) return;
+                matchRef.once('value').then((existingSnap) => {
+                  if (matchClaimed || state.view !== 'searching') return;
+                  const existing = existingSnap.val();
+                  if (existing && existing.roomId) {
+                    acceptInvite(existing);
+                    return;
+                  }
+                  queueListRef.once('value').then((retrySnap) => {
+                    if (matchClaimed || state.view !== 'searching') return;
+                    const stillWaiting = Object.entries(retrySnap.val() || {}).filter(([, v]) => isFreshPeer(v));
+                    if (stillWaiting.length > 0) {
+                      const [peerKey, peerVal] = stillWaiting[Math.floor(Math.random() * stillWaiting.length)];
+                      initiateMatchWith(peerKey, peerVal);
+                      return;
+                    }
+                    matchClaimed = true;
+                    cleanupFirebaseRefs();
+                    startWrongNumberAI();
+                  }).catch(() => {
+                    if (matchClaimed || state.view !== 'searching') return;
+                    matchClaimed = true;
+                    cleanupFirebaseRefs();
+                    startWrongNumberAI();
+                  });
+                }).catch(() => {
+                  if (matchClaimed || state.view !== 'searching') return;
+                  matchClaimed = true;
+                  cleanupFirebaseRefs();
+                  startWrongNumberAI();
+                });
+              }, 2000);
               return;
             }
             matchClaimed = true;
