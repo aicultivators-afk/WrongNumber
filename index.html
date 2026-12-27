@@ -1749,6 +1749,7 @@
       let rpsBotTimer = null;
       let seenBotTimer = null;
       let reconnectTimer = null;
+      let queueHeartbeatTimer = null;
       let audioCtx = null;
 
       // ---------- Safe Storage ----------
@@ -2686,6 +2687,8 @@
           if (state.fbReactionsRef) { state.fbReactionsRef.off(); state.fbReactionsRef = null; }
         } catch (_) {}
         clearTimeout(reconnectTimer);
+        clearInterval(queueHeartbeatTimer);
+        queueHeartbeatTimer = null;
         state.fbRoomId = null;
         state.lastSentProfileSig = '';
         state.peerReconnecting = false;
@@ -2728,7 +2731,7 @@
           const now = Date.now();
           const allCandidates = Object.entries(entries).filter(([, v]) => {
             if (!v || v.uid === state.tabId) return false;
-            if (v.ts && now - v.ts > 300000) return false;
+            if (!v.ts || now - v.ts > 30000) return false;
             return true;
           });
 
@@ -2753,34 +2756,8 @@
             if (tagged.length > 0) candidates = tagged;
           }
 
-          if (candidates.length > 0) {
-            const [peerKey, peerVal] = candidates[0];
-            const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-            const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
-            state.fbDb.ref('queue/' + peerKey).remove();
-            const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
-            state.fbDb.ref('matches/' + peerVal.uid).set({
-              roomId,
-              peerName: state.nickname,
-              peerColor: state.avatarColor,
-              peerAvatar: myAvatar,
-              peerCountry: myCountry,
-              peerBio: state.bio,
-              peerTags: state.interests,
-              shared
-            });
-            joinFirebaseRoom(
-              roomId,
-              peerVal.name || 'Stranger',
-              peerVal.color || '#23a55a',
-              true,
-              peerVal.country || 'Global',
-              peerVal.bio || '',
-              Array.isArray(peerVal.interests) ? peerVal.interests : [],
-              shared,
-              peerVal.avatar || ''
-            );
-          } else {
+          const enterQueue = () => {
+            if (state.view !== 'searching' || !state.fbDb) return;
             state.fbQueueRef = queueListRef.push({
               uid: state.tabId,
               name: state.nickname,
@@ -2795,6 +2772,15 @@
               ts: Date.now()
             });
             state.fbQueueRef.onDisconnect().remove();
+            clearInterval(queueHeartbeatTimer);
+            queueHeartbeatTimer = setInterval(() => {
+              if (state.view !== 'searching' || !state.fbQueueRef) {
+                clearInterval(queueHeartbeatTimer);
+                queueHeartbeatTimer = null;
+                return;
+              }
+              state.fbQueueRef.child('ts').set(Date.now()).catch(() => {});
+            }, 10000);
             const matchRef = state.fbDb.ref('matches/' + state.tabId);
             state.fbMatchRef = matchRef;
             matchRef.onDisconnect().remove();
@@ -2802,6 +2788,8 @@
               const m = mSnap.val();
               if (m && m.roomId && state.view === 'searching') {
                 clearTimeout(searchTimer);
+                clearInterval(queueHeartbeatTimer);
+                queueHeartbeatTimer = null;
                 matchRef.off();
                 matchRef.remove();
                 state.fbMatchRef = null;
@@ -2847,10 +2835,10 @@
                   if (state.view !== 'searching') return;
                   const fEntries = fallbackSnap.val() || {};
                   const fNow = Date.now();
-                  // Only match fresh entries (last 60s) so ghost/disconnected tabs never create dead rooms
+                  // Only match fresh entries (last 30s) so ghost/disconnected tabs never create dead rooms
                   const anyAvailable = Object.entries(fEntries).filter(([, v]) => {
                     if (!v || v.uid === state.tabId) return false;
-                    if (!v.ts || fNow - v.ts > 60000) return false;
+                    if (!v.ts || fNow - v.ts > 30000) return false;
                     return true;
                   });
                   if (anyAvailable.length > 0) {
@@ -2906,6 +2894,47 @@
                 startWrongNumberAI();
               });
             }, 5000);
+          };
+
+          if (candidates.length > 0) {
+            const [peerKey, peerVal] = candidates[0];
+            // Atomically claim the peer entry so two tabs never match the same person or create split rooms
+            state.fbDb.ref('queue/' + peerKey).transaction((current) => {
+              if (!current || current.uid !== peerVal.uid) return undefined;
+              return null;
+            }, (err, committed) => {
+              if (state.view !== 'searching') return;
+              if (err || !committed) {
+                enterQueue();
+                return;
+              }
+              const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+              const shared = (Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : []);
+              const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
+              state.fbDb.ref('matches/' + peerVal.uid).set({
+                roomId,
+                peerName: state.nickname,
+                peerColor: state.avatarColor,
+                peerAvatar: myAvatar,
+                peerCountry: myCountry,
+                peerBio: state.bio,
+                peerTags: state.interests,
+                shared
+              });
+              joinFirebaseRoom(
+                roomId,
+                peerVal.name || 'Stranger',
+                peerVal.color || '#23a55a',
+                true,
+                peerVal.country || 'Global',
+                peerVal.bio || '',
+                Array.isArray(peerVal.interests) ? peerVal.interests : [],
+                shared,
+                peerVal.avatar || ''
+              );
+            });
+          } else {
+            enterQueue();
           }
         }).catch(() => {
           showToast('Connection error. Please try again.');
@@ -3140,6 +3169,8 @@
         clearTimeout(rpsBotTimer);
         clearTimeout(seenBotTimer);
         clearTimeout(reconnectTimer);
+        clearInterval(queueHeartbeatTimer);
+        queueHeartbeatTimer = null;
       }
 
       function saveCurrentChatToHistory() {
@@ -4011,9 +4042,19 @@
           state.lastSentProfileSig = sig;
           const payload = { from: state.tabId, text: clean, ts: msgTs, msgId, ...meta };
           if (replyTo) payload.replyTo = replyTo;
-          state.fbMsgRef.push(payload).catch(() => {
+          const statusEl = els.messagesList.querySelector('.msg-delivered-label');
+          if (statusEl) statusEl.textContent = 'Sending...';
+          state.fbMsgRef.push(payload).then(() => {
+            renderSeenReceipt();
+          }).catch((err) => {
             state.lastSentProfileSig = '';
-            showToast('Could not send message. Please check your connection.');
+            const lbl = els.messagesList.querySelector('.msg-delivered-label');
+            if (lbl) {
+              lbl.textContent = 'Failed';
+              lbl.className = 'msg-delivered-label block w-full text-right pr-1 mt-1 text-[10px] font-semibold text-red-500';
+            }
+            const code = err && err.code ? ` (${err.code})` : '';
+            showToast(`Could not send message${code}.`);
           });
           return;
         }
