@@ -1219,64 +1219,6 @@
         </div>
       </section>
 
-      <!-- VIEW 5: GITHUB DEPLOY GUIDE -->
-      <section id="deployView" class="hidden flex-1 overflow-y-auto p-5 sm:p-8">
-        <div class="max-w-2xl mx-auto space-y-5">
-          <div class="space-y-1">
-            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-500 dark:text-indigo-400">
-              <i data-lucide="github" class="w-4 h-4"></i>
-              <span>GitHub Pages Deployment</span>
-            </div>
-            <h2 class="text-2xl font-bold">Host this site on GitHub for free</h2>
-            <p class="text-sm text-slate-600 dark:text-slate-400">
-              GitHub Pages serves static websites directly from a repository. Follow these steps to publish your own random chat site.
-            </p>
-          </div>
-
-          <div class="space-y-3">
-            <div class="p-4 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border space-y-2">
-              <div class="font-semibold text-sm flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full bg-dc-accent text-white text-xs flex items-center justify-center font-bold">1</span>
-                <span>Create a public GitHub repository</span>
-              </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Go to GitHub, create a new public repository (for example, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-dc-rail text-indigo-400">wrongnumber</code>), and upload <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-dc-rail text-indigo-400">index.html</code> from the included ZIP package.
-              </p>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border space-y-2">
-              <div class="font-semibold text-sm flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full bg-dc-accent text-white text-xs flex items-center justify-center font-bold">2</span>
-                <span>Turn on GitHub Pages</span>
-              </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Open <strong>Settings → Pages</strong> in your repo, set <strong>Source</strong> to <em>Deploy from a branch</em>, choose <strong>main</strong> and <strong>/(root)</strong>, and click <strong>Save</strong>. Your live site will appear at <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-dc-rail text-indigo-400">https://&lt;username&gt;.github.io/wrongnumber/</code>.
-              </p>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-white dark:bg-dc-surface border border-slate-200 dark:border-dc-border space-y-2">
-              <div class="font-semibold text-sm flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full bg-dc-accent text-white text-xs flex items-center justify-center font-bold">3</span>
-                <span>Enable real cross-user matchmaking (Free Firebase RTDB)</span>
-              </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Because GitHub Pages only hosts static files, pairing real strangers across different devices requires a lightweight signaling backend. The <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-dc-rail text-indigo-400">README.md</code> in the ZIP includes a drop-in free <strong>Firebase Realtime Database</strong> snippet so two visitors on your GitHub Pages URL match and text in real time.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button id="copyFirebaseSnippetBtn" type="button" class="px-4 py-2.5 rounded-xl bg-dc-accent hover:bg-dc-accentHover text-white text-xs font-semibold transition-colors flex items-center gap-2">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copy GitHub Pages Deploy Commands</span>
-            </button>
-            <button id="backToLobbyFromDeployBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-dc-surface hover:bg-slate-300 dark:hover:bg-dc-input text-xs font-semibold transition-colors">
-              Back to Chat
-            </button>
-          </div>
-        </div>
-      </section>
-
       <!-- VIEW 6: USER BIO PAGE (WrongNumber Branded) -->
       <section id="bioView" class="hidden mc-body flex-1 overflow-y-auto p-5 sm:p-8 bg-[#fafafa] dark:bg-[#0c0c0e]">
         <div class="max-w-xl mx-auto space-y-5">
@@ -1979,9 +1921,6 @@
         friendsView: $('friendsView'),
         friendsListContainer: $('friendsListContainer'),
         friendsStartChatBtn: $('friendsStartChatBtn'),
-        deployView: $('deployView'),
-        copyFirebaseSnippetBtn: $('copyFirebaseSnippetBtn'),
-        backToLobbyFromDeployBtn: $('backToLobbyFromDeployBtn'),
         profileModal: $('profileModal'),
         closeProfileModalBtn: $('closeProfileModalBtn'),
         cancelProfileBtn: $('cancelProfileBtn'),
@@ -2405,11 +2344,10 @@
         els.chatView.classList.toggle('hidden', viewName !== 'chat');
         els.chatView.classList.toggle('flex', viewName === 'chat');
         els.friendsView.classList.toggle('hidden', viewName !== 'friends');
-        els.deployView.classList.toggle('hidden', viewName !== 'deploy');
         els.bioView.classList.toggle('hidden', viewName !== 'bio');
         els.historyView.classList.toggle('hidden', viewName !== 'history');
 
-        const activeNav = (viewName === 'friends' || viewName === 'deploy' || viewName === 'history') ? viewName : 'chat';
+        const activeNav = (viewName === 'friends' || viewName === 'history') ? viewName : 'chat';
         document.querySelectorAll('.nav-tab').forEach(btn => {
           const isAct = btn.dataset.nav === activeNav;
           btn.className = isAct
@@ -2434,7 +2372,6 @@
           searching: els.searchingView,
           chat: els.chatView,
           friends: els.friendsView,
-          deploy: els.deployView,
           bio: els.bioView,
           history: els.historyView
         };
@@ -2509,7 +2446,6 @@
             lobby: 'Random Text Chat',
             searching: 'Finding a Match...',
             friends: 'Saved Friends',
-            deploy: 'Deploy on GitHub Pages',
             bio: 'User Profile & Bio',
             history: 'Recent Chat Logs'
           };
@@ -5070,7 +5006,6 @@
         });
         els.newMatchBtn.addEventListener('click', startMatching);
         els.friendsStartChatBtn.addEventListener('click', startMatching);
-        els.backToLobbyFromDeployBtn.addEventListener('click', () => setView('lobby'));
 
         els.skipBtn.addEventListener('click', handleSkipAction);
 
@@ -5232,18 +5167,6 @@
             renderFriends();
             showToast('Friend removed');
           }
-        });
-
-        els.copyFirebaseSnippetBtn.addEventListener('click', () => {
-          const cmd = [
-            'git init',
-            'git add index.html README.md',
-            'git commit -m "Deploy WrongNumber random text chat"',
-            'git branch -M main',
-            'git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git',
-            'git push -u origin main'
-          ].join('\n');
-          copyText(cmd, 'Git deploy commands copied!');
         });
 
         // Profile Modal
