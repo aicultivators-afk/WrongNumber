@@ -2819,13 +2819,58 @@
                 );
               }
             });
-            // Honest fallback: if no human joins within 12s, connect to clearly-labeled WrongNumber AI
+            // After 5s, fall back to randomly matching ANY available person in the queue (ignoring interests)
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
-              if (state.view !== 'searching') return;
-              cleanupFirebaseRefs();
-              startWrongNumberAI();
-            }, 12000);
+              if (state.view !== 'searching' || !state.fbDb) return;
+              els.searchingSubtitle.textContent = 'No interest match found — matching randomly with anyone available...';
+              queueListRef.once('value').then((fallbackSnap) => {
+                if (state.view !== 'searching') return;
+                const fEntries = fallbackSnap.val() || {};
+                const fNow = Date.now();
+                const anyAvailable = Object.entries(fEntries).filter(([, v]) => {
+                  if (!v || v.uid === state.tabId) return false;
+                  if (v.ts && fNow - v.ts > 300000) return false;
+                  return true;
+                });
+                if (anyAvailable.length > 0) {
+                  const [peerKey, peerVal] = anyAvailable[Math.floor(Math.random() * anyAvailable.length)];
+                  cleanupFirebaseRefs();
+                  const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                  const shared = Array.isArray(peerVal.interests) ? state.interests.filter(t => peerVal.interests.includes(t)) : [];
+                  state.fbDb.ref('queue/' + peerKey).remove();
+                  const myAvatar = isSafeAvatarUrl(state.avatarUrl) ? state.avatarUrl : '';
+                  state.fbDb.ref('matches/' + peerVal.uid).set({
+                    roomId,
+                    peerName: state.nickname,
+                    peerColor: state.avatarColor,
+                    peerAvatar: myAvatar,
+                    peerCountry: myCountry,
+                    peerBio: state.bio,
+                    peerTags: state.interests,
+                    shared
+                  });
+                  joinFirebaseRoom(
+                    roomId,
+                    peerVal.name || 'Stranger',
+                    peerVal.color || '#23a55a',
+                    true,
+                    peerVal.country || 'Global',
+                    peerVal.bio || '',
+                    Array.isArray(peerVal.interests) ? peerVal.interests : [],
+                    shared,
+                    peerVal.avatar || ''
+                  );
+                } else {
+                  // Honest fallback: no real humans available at all
+                  cleanupFirebaseRefs();
+                  startWrongNumberAI();
+                }
+              }).catch(() => {
+                cleanupFirebaseRefs();
+                startWrongNumberAI();
+              });
+            }, 5000);
           }
         }).catch(() => {
           showToast('Connection error. Please try again.');
